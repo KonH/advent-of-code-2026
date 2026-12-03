@@ -1,0 +1,4 @@
+{
+  "theme": "default",
+  "xyChart": { "width": 1100, "height": 480, "xAxis": { "labelFontSize": 13 }, "yAxis": { "labelFontSize": 13 }, "titleFontSize": 18 }
+}

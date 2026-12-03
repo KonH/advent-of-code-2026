@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Merge hyperfine + in-process timings into dayNN/bench/results.json. Usage: collect_bench.py <NN> <iters>"""
+import json, os, platform, re, subprocess, sys, datetime
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+d, iters = sys.argv[1], int(sys.argv[2])
+out = os.path.join(root, ".bin", f"day{d}")
+
+def sh(cmd):
+    try: return subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout.strip()
+    except Exception: return ""
+
+cpu = re.search(r"Model name:\s*(.*)", sh("lscpu")) 
+machine = {
+    "cpu": cpu.group(1).strip() if cpu else platform.processor(),
+    "cores": os.cpu_count(),
+    "kernel": platform.release(),
+    "os": sh(". /etc/os-release && echo $PRETTY_NAME"),
+    "dotnet": sh("dotnet --version"),
+    "gxx": sh("g++ --version | head -1"),
+    "go": sh("go version"),
+    "hyperfine": sh("hyperfine --version"),
+}
+hf = json.load(open(os.path.join(out, "hyperfine.json")))
+langs = {}
+for r in hf["results"]:
+    langs[r["command"]] = {"process_ms": {k: r[k] * 1000 for k in ("mean", "stddev", "median", "min", "max")},
+                           "process_runs": len(r["times"])}
+for lang in langs:
+    line = open(os.path.join(out, f"inproc-{lang}.txt")).read()
+    kv = dict(re.findall(r"(\w+)=(\d+)", line))
+    langs[lang]["inproc_ns"] = {k: int(kv[f"{k}_ns"]) for k in ("parse", "part1", "part2")}
+res = {"day": int(d), "date": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+       "inproc_iterations": iters, "machine": machine, "languages": langs}
+path = os.path.join(root, f"day{d}", "bench", "results.json")
+json.dump(res, open(path, "w"), indent=2); open(path, "a").write("\n")
+print("wrote", path)

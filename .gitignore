@@ -1,0 +1,12 @@
+# Puzzle inputs and puzzle text must not be published (AoC policy)
+inputs/
+.private/
+# Build outputs (all rebuildable)
+.bin/
+**/bin/
+**/obj/
+**/cmake-build/
+*.o
+# Raw benchmark scratch
+.bench-tmp/
+node_modules/
