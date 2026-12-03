@@ -1,0 +1,62 @@
+{
+  "day": 3,
+  "date": "2026-12-03T08:37:14+01:00",
+  "inproc_iterations": 1000,
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "cores": 8,
+    "kernel": "6.12.113+",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "dotnet": "10.0.404",
+    "gxx": "g++ (Debian 14.2.0-19) 14.2.0",
+    "go": "go version go1.27.3 linux/amd64",
+    "hyperfine": "hyperfine 1.19.0"
+  },
+  "languages": {
+    "csharp": {
+      "process_ms": {
+        "mean": 10.404221239436627,
+        "stddev": 1.469678806815909,
+        "median": 10.045390000000001,
+        "min": 9.032722,
+        "max": 21.393763
+      },
+      "process_runs": 284,
+      "inproc_ns": {
+        "parse": 73546,
+        "part1": 148786,
+        "part2": 7641724
+      }
+    },
+    "cpp": {
+      "process_ms": {
+        "mean": 13.29813855744681,
+        "stddev": 0.555366777759727,
+        "median": 13.255956000000001,
+        "min": 12.173778000000002,
+        "max": 15.209951
+      },
+      "process_runs": 235,
+      "inproc_ns": {
+        "parse": 40229,
+        "part1": 189233,
+        "part2": 11701655
+      }
+    },
+    "go": {
+      "process_ms": {
+        "mean": 14.545604062500004,
+        "stddev": 0.9127483887340957,
+        "median": 14.3525255,
+        "min": 13.120921000000001,
+        "max": 19.338118
+      },
+      "process_runs": 208,
+      "inproc_ns": {
+        "parse": 62705,
+        "part1": 237994,
+        "part2": 12350691
+      }
+    }
+  }
+}
