@@ -10,3 +10,4 @@ inputs/
 # Raw benchmark scratch
 .bench-tmp/
 node_modules/
+__pycache__/

@@ -2,12 +2,13 @@
 
 Solutions for [Advent of Code 2026](https://adventofcode.com/2026) (12 days), each puzzle solved three times –
 in **C# (.NET 10, Native AOT)**, **C++23** and **Go** – in the idiomatic style of each language, with
-reproducible benchmarks rendered as Mermaid charts.
+reproducible benchmarks rendered as Mermaid charts. A day may also include an extra performance-focused
+variant (for example `day01/go-fast`); build, test, run and bench scripts pick those up automatically.
 
 <!-- INDEX:START -->
 | Day | Puzzle | Stars | Fastest in-process (parse+P1+P2) | Fastest process (mean) | Details |
 |---:|---|:---:|---|---|---|
-| 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐⭐ | C++ – 45.1 µs | C++ – 1.15 ms | [day01](day01/README.md) |
+| 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐⭐ | Go (fast) – 26.4 µs | Go (fast) – 1.14 ms | [day01](day01/README.md) |
 | 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | ⭐⭐ | C++ – 3.3 µs | C++ – 1.05 ms | [day02](day02/README.md) |
 | 3 | [Foggy Forest](https://adventofcode.com/2026/day/3) | ⭐⭐ | C# – 7.86 ms | C# – 10.40 ms | [day03](day03/README.md) |
 <!-- INDEX:END -->
@@ -23,6 +24,7 @@ dayNN/
   csharp/            DayNN.csproj (PublishAot=true), Program.cs (CLI + bench harness), Solution.cs, SelfTest.cs
   cpp/               CMakeLists.txt (C++23, -O3), main.cpp (CLI + bench harness), solution.{hpp,cpp}, tests.cpp
   go/                go.mod, main.go (CLI + bench harness), solution.go, solution_test.go
+  go-fast/           optional performance-focused Go variant (same CLI); other go-* dirs work too
   bench/             results.json (raw numbers + machine info), chart-*.mmd (mermaid sources)
 template/            skeleton copied by scripts/new-day.sh
 scripts/             fetch, build, test, run, submit, bench, report, render, index helpers

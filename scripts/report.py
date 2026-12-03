@@ -4,11 +4,15 @@ Replaces the block between <!-- BENCH:START --> and <!-- BENCH:END --> in dayNN/
 dayNN/bench/chart-<i>-<phase>.mmd (parse, part1, part2, process; used for PNG rendering).
 Usage: report.py <NN>"""
 import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import variants
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 d = sys.argv[1]
 ddir = os.path.join(root, f"day{d}")
 r = json.load(open(os.path.join(ddir, "bench", "results.json")))
-L = r["languages"]; order = ["csharp", "cpp", "go"]; name = {"csharp": "C#", "cpp": "C++", "go": "Go"}
+L = r["languages"]
+order = variants.ordered(L)
+name = {k: variants.label(k) for k in order}
 us = lambda ns: ns / 1000.0
 
 def fmt(x):
@@ -31,10 +35,11 @@ has_p2 = any(L[l]["inproc_ns"]["part2"] > 0 for l in order)
 
 
 def chart(title, values_ms):
-    """3-bar chart (one bar per language); picks ms or µs so the numbers stay readable."""
+    """One bar per implementation; picks ms or µs so the numbers stay readable."""
     unit, k = ("ms", 1.0) if max(values_ms) >= 1 else ("µs", 1000.0)
     vals = [rnd(v * k) for v in values_ms]
-    return (front(600) + f'xychart-beta\n    title "Day {int(d)}: {title} ({unit}, lower is better)"\n'
+    width = max(600, 160 * len(order))
+    return (front(width) + f'xychart-beta\n    title "Day {int(d)}: {title} ({unit}, lower is better)"\n'
             f'    x-axis [{", ".join(chr(34) + name[l] + chr(34) for l in order)}]\n'
             f'    y-axis "time, {unit}" 0 --> {ymax(vals)}\n    bar [{", ".join(str(v) for v in vals)}]\n')
 
@@ -50,7 +55,7 @@ for i, (key, src) in enumerate(charts.items(), 1):
     open(os.path.join(ddir, "bench", f"chart-{i}-{key}.mmd"), "w").write(src)
 
 m = r["machine"]
-rows = ["| Language | Parse, µs | Part 1, µs | Part 2, µs | Parse+P1+P2, µs | Process mean ± σ, ms | Process min, ms |",
+rows = ["| Implementation | Parse, µs | Part 1, µs | Part 2, µs | Parse+P1+P2, µs | Process mean ± σ, ms | Process min, ms |",
         "|---|---:|---:|---:|---:|---:|---:|"]
 for l in order:
     n = L[l]["inproc_ns"]; p = L[l]["process_ms"]

@@ -10,3 +10,17 @@ day_pad() { printf '%02d' "$((10#$1))"; }
 day_num() { echo "$((10#$1))"; }
 need_session() { [[ -n "${AOC_SESSION:-}" ]] || { echo "AOC_SESSION is not set" >&2; exit 1; }; }
 aoc_curl() { need_session; curl -sfS -A "$UA" -H "Cookie: session=$AOC_SESSION" "$@"; }
+
+# Print implementation directory names for a day, in bench/report order:
+# csharp, cpp, go (if present), then any extra Go packages in go-* directories
+# (e.g. go-fast). Each such directory is a complete binary with the same CLI.
+day_variants() {
+  local src="$ROOT/day$(day_pad "$1")" v
+  for v in csharp cpp go; do
+    [[ -d "$src/$v" ]] && printf '%s\n' "$v"
+  done
+  local d
+  for d in "$src"/go-*; do
+    [[ -d "$d" && -f "$d/go.mod" ]] && printf '%s\n' "$(basename "$d")"
+  done
+}

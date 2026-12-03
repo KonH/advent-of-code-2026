@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Regenerate the day index table in the root README.md (between <!-- INDEX:START --> and <!-- INDEX:END -->)
 from every dayNN/README.md (title + status line) and dayNN/bench/results.json."""
-import glob, json, os, re
+import glob, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import variants
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-name = {"csharp": "C#", "cpp": "C++", "go": "Go"}
 rows = ["| Day | Puzzle | Stars | Fastest in-process (parse+P1+P2) | Fastest process (mean) | Details |",
         "|---:|---|:---:|---|---|---|"]
 for d in sorted(glob.glob(os.path.join(root, "day[0-9][0-9]"))):
@@ -16,9 +17,9 @@ for d in sorted(glob.glob(os.path.join(root, "day[0-9][0-9]"))):
     if os.path.exists(rp):
         L = json.load(open(rp))["languages"]
         tot = {l: sum(v["inproc_ns"].values()) / 1000 for l, v in L.items()}
-        b = min(tot, key=tot.get); fast_in = f"{name[b]} – " + (f"{tot[b] / 1000:.2f} ms" if tot[b] >= 1000 else f"{tot[b]:.1f} µs")
+        b = min(tot, key=tot.get); fast_in = f"{variants.label(b)} – " + (f"{tot[b] / 1000:.2f} ms" if tot[b] >= 1000 else f"{tot[b]:.1f} µs")
         pm = {l: v["process_ms"]["mean"] for l, v in L.items()}
-        b = min(pm, key=pm.get); fast_proc = f"{name[b]} – {pm[b]:.2f} ms"
+        b = min(pm, key=pm.get); fast_proc = f"{variants.label(b)} – {pm[b]:.2f} ms"
     rows.append(f"| {int(nn)} | [{title}](https://adventofcode.com/2026/day/{int(nn)}) | {stars} | {fast_in} | "
                 f"{fast_proc} | [day{nn}](day{nn}/README.md) |")
 p = os.path.join(root, "README.md")

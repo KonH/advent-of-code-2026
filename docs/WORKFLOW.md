@@ -47,6 +47,12 @@ scripts/new-day.sh N        # copies template/ to dayNN/ with names substituted
 scripts/build.sh N && scripts/test.sh N && scripts/run.sh N     # run.sh must print AGREE
 ```
 
+An optional extra implementation may be added later (for example a performance-focused Go package in
+`dayNN/go-fast/`, same CLI as the idiomatic `dayNN/go/`). `day_variants` in `scripts/common.sh` lists
+`csharp`, `cpp`, `go`, then any `go-*` directory with a `go.mod`. `build.sh`, `test.sh`, `run.sh`,
+`bench.sh` and `report.py` include every listed variant automatically; `run.sh` still requires all of
+them to agree before an answer is considered ready to submit.
+
 ## 4. Submit part 1, then part 2
 
 Only when **all three implementations agree** (`run.sh` prints `AGREE`):
@@ -68,7 +74,7 @@ scripts/submit.sh N 1 <answer>     # prints CORRECT | WRONG | TOO_SOON <seconds>
 scripts/build.sh N                      # fresh release builds
 scripts/bench.sh N                      # hyperfine + in-process medians -> dayNN/bench/results.json
 python3 scripts/report.py NN            # table + mermaid charts into dayNN/README.md, chart-*.mmd
-scripts/render.sh N                     # PNG: /workspace/aoc-reports/dayNN.png (outside the repo)
+scripts/render.sh N [out.png]           # PNG: /workspace/aoc-reports/dayNN.png (outside the repo) by default
 python3 scripts/update_index.py         # root README index table
 ```
 
