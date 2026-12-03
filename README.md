@@ -8,6 +8,7 @@ reproducible benchmarks rendered as Mermaid charts.
 | Day | Puzzle | Stars | Fastest in-process (parse+P1+P2) | Fastest process (mean) | Details |
 |---:|---|:---:|---|---|---|
 | 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐⭐ | C++ – 45.1 µs | C++ – 1.15 ms | [day01](day01/README.md) |
+| 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | ⭐⭐ | C++ – 3.3 µs | C++ – 1.05 ms | [day02](day02/README.md) |
 <!-- INDEX:END -->
 
 Every `dayNN/README.md` contains the problem summary (in my own words), the approach, per-language implementation
