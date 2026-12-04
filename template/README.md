@@ -4,23 +4,39 @@
 
 ## Problem (in my own words)
 
+Plain-words description for someone who has not read the puzzle, with a tiny concrete example.
+
 * **Part 1** – …
 * **Part 2** – …
 
 ## Approach
 
-…
+Idea step by step, why it is correct, complexity, why it is fast enough.
+
+### Algorithm
+
+```mermaid
+flowchart LR
+    IN(["input file"]) --> PARSE["Parse"]
+    PARSE --> P1["Part 1"]
+    PARSE --> P2["Part 2"]
+```
+
+### Worked example
+
+A small example followed by hand through the algorithm.
 
 ## Implementation notes per language
 
-| | C# (.NET, Native AOT) | C++23 | Go |
+| | C# (.NET 10) – AOT and JIT | C++23 | Go |
 |---|---|---|---|
 | Parse | | | |
 | Part 1 | | | |
 | Part 2 | | | |
-| Tests | `--self-test` in the AOT binary | `--self-test` in the binary | `go test` |
+| Tests | `--self-test` in the C# binary | `--self-test` in the binary | `go test` |
 
-Differences: …
+C# (AOT) vs C# (JIT): same sources; AOT is a self-contained Native AOT executable, JIT is the ordinary
+framework-dependent Release build. Differences: …
 
 ## Results
 
@@ -29,8 +45,8 @@ Differences: …
 | 1 | |
 | 2 | |
 
-All three implementations produce identical answers on the real input (answers are not published
-because the input is private).
+All implementations (C# AOT, C# JIT, C++, Go) produce identical answers on the real input (answers are not
+published because the input is private).
 
 <!-- BENCH:START -->
 <!-- BENCH:END -->

@@ -16,6 +16,7 @@ machine = {
     "kernel": platform.release(),
     "os": sh(". /etc/os-release && echo $PRETTY_NAME"),
     "dotnet": sh("dotnet --version"),
+    "dotnet_jit_runtime": sh("dotnet --list-runtimes | grep NETCore.App | tail -1"),
     "gxx": sh("g++ --version | head -1"),
     "go": sh("go version"),
     "hyperfine": sh("hyperfine --version"),
@@ -29,6 +30,10 @@ for lang in langs:
     line = open(os.path.join(out, f"inproc-{lang}.txt")).read()
     kv = dict(re.findall(r"(\w+)=(\d+)", line))
     langs[lang]["inproc_ns"] = {k: int(kv[f"{k}_ns"]) for k in ("parse", "part1", "part2")}
+pm = os.path.join(out, "peakmem.json")
+if os.path.exists(pm):
+    for lang, v in json.load(open(pm)).items():
+        if lang in langs: langs[lang]["peak_rss_kb"] = v
 res = {"day": int(d), "date": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
        "inproc_iterations": iters, "machine": machine, "languages": langs}
 path = os.path.join(root, f"day{d}", "bench", "results.json")

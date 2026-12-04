@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Usage: scripts/build.sh <day>
 # Release builds of every implementation listed by day_variants into .bin/dayNN/<variant>/dayNN
-#   C#      : dotnet publish with Native AOT (PublishAot=true in the csproj)
+#   csharp     : dotnet publish with Native AOT (PublishAot=true in the csproj)
+#   csharp-jit : same project, PublishAot=false: framework-dependent Release build run by the JIT (tiered, PGO defaults)
 #   C++     : CMake Release (-O3, C++23), g++
 #   Go / go-*: go build (default gc optimizations)
 source "$(dirname "$0")/common.sh"
@@ -14,7 +15,17 @@ for v in "${VARIANTS[@]}"; do
   case "$v" in
     csharp)
       echo "== C# (Native AOT)"
+      rm -rf "$SRC/csharp/obj"
       dotnet publish "$SRC/csharp" -c Release -r linux-x64 -o "$OUT/csharp" --nologo -v quiet
+      rm -rf "$SRC/csharp/obj"
+      ;;
+    csharp-jit)
+      echo "== C# (JIT, framework-dependent)"
+      # the AOT and non-AOT restores must not share obj/ (project.assets.json differs)
+      rm -rf "$SRC/csharp/obj"
+      dotnet publish "$SRC/csharp" -c Release -o "$OUT/csharp-jit" --nologo -v quiet \
+        -p:PublishAot=false -p:SelfContained=false
+      rm -rf "$SRC/csharp/obj"
       ;;
     cpp)
       echo "== C++"

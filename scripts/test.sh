@@ -8,7 +8,7 @@ for v in "${VARIANTS[@]}"; do
   case "$v" in
     go|go-*) echo "== Go tests ($v)"; (cd "$SRC/$v" && go test ./...) ;;
     cpp)     echo "== C++ tests"; "$OUT/cpp/day$D" --self-test ;;
-    csharp)  echo "== C# tests";  "$OUT/csharp/day$D" --self-test ;;
+    csharp|csharp-jit) echo "== C# tests ($v)"; "$OUT/$v/day$D" --self-test ;;
     *)       echo "unknown variant $v" >&2; exit 1 ;;
   esac
 done

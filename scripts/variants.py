@@ -1,6 +1,6 @@
 """Canonical order and display labels for language / extra-variant implementations."""
-ORDER = ["csharp", "cpp", "go", "go-fast"]
-LABELS = {"csharp": "C#", "cpp": "C++", "go": "Go", "go-fast": "Go (fast)"}
+ORDER = ["csharp", "csharp-jit", "cpp", "go", "go-fast"]
+LABELS = {"csharp": "C# (AOT)", "csharp-jit": "C# (JIT)", "cpp": "C++", "go": "Go", "go-fast": "Go (fast)"}
 
 
 def ordered(keys):

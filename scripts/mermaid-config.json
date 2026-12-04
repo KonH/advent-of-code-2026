@@ -1,4 +1,5 @@
 {
   "theme": "default",
+  "flowchart": { "useMaxWidth": false, "htmlLabels": true, "nodeSpacing": 40, "rankSpacing": 45 },
   "xyChart": { "width": 1100, "height": 480, "xAxis": { "labelFontSize": 13 }, "yAxis": { "labelFontSize": 13 }, "titleFontSize": 18 }
 }

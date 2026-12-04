@@ -1,25 +1,42 @@
 #!/usr/bin/env bash
-# Usage: scripts/render.sh <day> [out.png]
-# Renders dayNN/bench/chart-*.mmd with mermaid-cli (mmdc) on a white background and tiles them 2 per row
-# into one PNG. Default output: $AOC_REPORTS_DIR/dayNN.png (AOC_REPORTS_DIR defaults to /workspace/aoc-reports).
+# Usage: scripts/render.sh <day> [out-dir]
+# Renders with mermaid-cli (mmdc) on a white background into $AOC_REPORTS_DIR (default /workspace/aoc-reports):
+#   dayNN-time.png  the time charts (dayNN/bench/chart-[1-4]-*.mmd: parse, part 1, part 2, whole process), 2 per row
+#   dayNN-mem.png   the peak-memory chart (chart-5-memory.mmd), if the day has memory data
+#   dayNN-algo.png  the algorithm flowchart: the first ```mermaid block of dayNN/README.md starting with "flowchart"
 source "$(dirname "$0")/common.sh"
 D=$(day_pad "$1"); B="$ROOT/day$D/bench"; T="$ROOT/.bin/day$D/png"
-DEST="${2:-${AOC_REPORTS_DIR:-/workspace/aoc-reports}/day$D.png}"; mkdir -p "$(dirname "$DEST")" "$T"
+DEST="${2:-${AOC_REPORTS_DIR:-/workspace/aoc-reports}}"; mkdir -p "$DEST" "$T"
 rm -f "$T"/*.png
 CFG="$ROOT/.bin/puppeteer.json"; echo '{"args":["--no-sandbox","--disable-setuid-sandbox"]}' > "$CFG"
-for f in "$B"/chart-*.mmd; do
-  mmdc -q -p "$CFG" -c "$ROOT/scripts/mermaid-config.json" -b white -s 2 -i "$f" -o "$T/$(basename "${f%.mmd}").png"
-done
-python3 - "$DEST" "$T"/chart-*.png <<'PY'
-import sys
+mm() { mmdc -q -p "$CFG" -c "$ROOT/scripts/mermaid-config.json" -b white -s 2 -i "$1" -o "$2"; }
+for f in "$B"/chart-*.mmd; do mm "$f" "$T/$(basename "${f%.mmd}").png"; done
+# algorithm flowchart from the README (single source of truth)
+python3 - "$ROOT/day$D/README.md" "$T/algo.mmd" <<'PY'
+import re, sys
+m = re.search(r"```mermaid\n(flowchart.*?)```", open(sys.argv[1]).read(), re.S)
+if m: open(sys.argv[2], "w").write(m.group(1))
+PY
+[[ -f "$T/algo.mmd" ]] && mm "$T/algo.mmd" "$T/algo.png"
+python3 - "$DEST" "day$D" "$T" <<'PY'
+import glob, os, sys
 from PIL import Image
-imgs = [Image.open(p).convert("RGB") for p in sys.argv[2:]]
-cw, ch, gap, cols = max(i.width for i in imgs), max(i.height for i in imgs), 30, 2
-rows = (len(imgs) + cols - 1) // cols
-out = Image.new("RGB", (cols * cw + (cols + 1) * gap, rows * ch + (rows + 1) * gap), "white")
-for k, im in enumerate(imgs):
-    r, c = divmod(k, cols)
-    out.paste(im, (gap + c * (cw + gap) + (cw - im.width) // 2, gap + r * (ch + gap)))
-out.save(sys.argv[1])
-print("wrote", sys.argv[1], out.size)
+dest, day, t = sys.argv[1:4]
+def tile(paths, out, cols=2, gap=30):
+    imgs = [Image.open(p).convert("RGB") for p in paths]
+    cw, ch = max(i.width for i in imgs), max(i.height for i in imgs)
+    cols = min(cols, len(imgs)); rows = (len(imgs) + cols - 1) // cols
+    img = Image.new("RGB", (cols * cw + (cols + 1) * gap, rows * ch + (rows + 1) * gap), "white")
+    for k, im in enumerate(imgs):
+        r, c = divmod(k, cols)
+        img.paste(im, (gap + c * (cw + gap) + (cw - im.width) // 2, gap + r * (ch + gap)))
+    img.save(out); print("wrote", out, img.size)
+time = sorted(p for p in glob.glob(f"{t}/chart-[1-4]-*.png"))
+tile(time, f"{dest}/{day}-time.png")
+mem = glob.glob(f"{t}/chart-5-memory.png")
+if mem: tile(mem, f"{dest}/{day}-mem.png", cols=1)
+if os.path.exists(f"{t}/algo.png"):
+    img = Image.open(f"{t}/algo.png").convert("RGB")
+    out = Image.new("RGB", (img.width + 60, img.height + 60), "white"); out.paste(img, (30, 30))
+    out.save(f"{dest}/{day}-algo.png"); print("wrote", f"{dest}/{day}-algo.png", out.size)
 PY
