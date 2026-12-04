@@ -8,11 +8,37 @@ variant (for example `day01/go-fast`); build, test, run and bench scripts pick t
 <!-- INDEX:START -->
 | Day | Puzzle | Stars | Fastest in-process (parse+P1+P2) | Fastest process (mean) | Details |
 |---:|---|:---:|---|---|---|
-| 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐⭐ | Go (fast) – 26.4 µs | Go (fast) – 1.14 ms | [day01](day01/README.md) |
-| 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | ⭐⭐ | C++ – 3.3 µs | C++ – 1.05 ms | [day02](day02/README.md) |
-| 3 | [Foggy Forest](https://adventofcode.com/2026/day/3) | ⭐⭐ | C# (AOT) – 7.86 ms | C# (AOT) – 10.40 ms | [day03](day03/README.md) |
-| 4 | [Perilous Pier](https://adventofcode.com/2026/day/4) | ⭐⭐ | Go – 335.0 µs | Go – 1.56 ms | [day04](day04/README.md) |
+| 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐⭐ | Go (fast) – 23.3 µs | C++ – 1.09 ms | [day01](day01/README.md) |
+| 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | ⭐⭐ | C++ – 2.8 µs | C++ – 1.02 ms | [day02](day02/README.md) |
+| 3 | [Foggy Forest](https://adventofcode.com/2026/day/3) | ⭐⭐ | C# (JIT) – 5.81 ms | C# (AOT) – 9.58 ms | [day03](day03/README.md) |
+| 4 | [Perilous Pier](https://adventofcode.com/2026/day/4) | ⭐⭐ | Go – 340.0 µs | C++ – 1.69 ms | [day04](day04/README.md) |
 <!-- INDEX:END -->
+
+## Leaderboard
+
+Every day the four main implementations compete in two separate categories: **Speed** (in-process parse + part 1 +
+part 2, median) and **Memory** (peak RSS of the whole process). Best 🟩 +1, worst 🟥 −1, everybody else 0; ties are
+judged on the displayed value and tied winners/losers split the point. Extra optimised variants (day 1 "Go (fast)")
+appear on the charts but are not scored. The table below is generated from `dayNN/bench/results.json`
+by `scripts/leaderboard.py` (run by `scripts/update_index.py`).
+
+<!-- LEADERBOARD:START -->
+| # | Implementation | Speed | Memory | **Total** |
+|--:|---|--:|--:|--:|
+| 1 | Go 🟩 | −0.5 | +4 | **+3.5** |
+| 2 | C++ | +0.5 | 0 | **+0.5** |
+| 3 | C# (AOT) | −1 | 0 | **−1** |
+| 4 | C# (JIT) 🟥 | +1 | −4 | **−3** |
+
+Per day (each cell: speed points / memory points):
+
+| Day | C# (AOT) | C# (JIT) | C++ | Go |
+|---|---:|---:|---:|---:|
+| [1. Dusty Shed](day01/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | −1 / +1 |
+| [2. Fulminating Farmland](day02/README.md) | −1 / 0 | 0 / −1 | +1 / 0 | 0 / +1 |
+| [3. Foggy Forest](day03/README.md) | 0 / 0 | +1 / −1 | −0.5 / 0 | −0.5 / +1 |
+| [4. Perilous Pier](day04/README.md) | 0 / 0 | 0 / −1 | −1 / 0 | +1 / +1 |
+<!-- LEADERBOARD:END -->
 
 Every `dayNN/README.md` contains the problem summary (in my own words), the approach, per-language implementation
 notes and differences, results and benchmark tables/charts.

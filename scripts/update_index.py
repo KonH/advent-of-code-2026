@@ -28,3 +28,5 @@ s = re.sub(r"<!-- INDEX:START -->.*<!-- INDEX:END -->",
            lambda _: "<!-- INDEX:START -->\n" + "\n".join(rows) + "\n<!-- INDEX:END -->", s, flags=re.S)
 open(p, "w").write(s)
 print("updated", p)
+import leaderboard
+leaderboard.update_readme()

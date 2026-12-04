@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: scripts/render.sh <day> [out-dir]
 # Renders with mermaid-cli (mmdc) on a white background into $AOC_REPORTS_DIR (default /workspace/aoc-reports):
-#   dayNN-time.png  the time charts (dayNN/bench/chart-[1-4]-*.mmd: parse, part 1, part 2, whole process), 2 per row
+#   dayNN-time.png  the time charts (all dayNN/bench/chart-*.mmd except memory: speed total, parse, part 1, part 2, whole process), 2 per row
 #   dayNN-mem.png   the peak-memory chart (chart-5-memory.mmd), if the day has memory data
 #   dayNN-algo.png  the algorithm flowchart: the first ```mermaid block of dayNN/README.md starting with "flowchart"
 source "$(dirname "$0")/common.sh"
@@ -10,7 +10,8 @@ DEST="${2:-${AOC_REPORTS_DIR:-/workspace/aoc-reports}}"; mkdir -p "$DEST" "$T"
 rm -f "$T"/*.png
 CFG="$ROOT/.bin/puppeteer.json"; echo '{"args":["--no-sandbox","--disable-setuid-sandbox"]}' > "$CFG"
 mm() { mmdc -q -p "$CFG" -c "$ROOT/scripts/mermaid-config.json" -b white -s 2 -i "$1" -o "$2"; }
-for f in "$B"/chart-*.mmd; do mm "$f" "$T/$(basename "${f%.mmd}").png"; done
+# (mermaid prints harmless "<rect> negative height" errors for the clipped filler values of the highlight series)
+for f in "$B"/chart-*.mmd; do mm "$f" "$T/$(basename "${f%.mmd}").png" 2>&1 | grep -v 'negative value is not valid' || true; done
 # algorithm flowchart from the README (single source of truth)
 python3 - "$ROOT/day$D/README.md" "$T/algo.mmd" <<'PY'
 import re, sys
@@ -31,9 +32,9 @@ def tile(paths, out, cols=2, gap=30):
         r, c = divmod(k, cols)
         img.paste(im, (gap + c * (cw + gap) + (cw - im.width) // 2, gap + r * (ch + gap)))
     img.save(out); print("wrote", out, img.size)
-time = sorted(p for p in glob.glob(f"{t}/chart-[1-4]-*.png"))
+time = sorted(p for p in glob.glob(f"{t}/chart-*.png") if not p.endswith("-memory.png"))
 tile(time, f"{dest}/{day}-time.png")
-mem = glob.glob(f"{t}/chart-5-memory.png")
+mem = glob.glob(f"{t}/chart-*-memory.png")
 if mem: tile(mem, f"{dest}/{day}-mem.png", cols=1)
 if os.path.exists(f"{t}/algo.png"):
     img = Image.open(f"{t}/algo.png").convert("RGB")

@@ -1,0 +1,17 @@
+---
+config:
+  xyChart:
+    showDataLabel: false
+    width: 680
+    height: 420
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#7ea7dc, #2ea44f, #d73a49"
+---
+xychart-beta
+    title "Day 4: speed (scored), parse+P1+P2 median (µs)"
+    x-axis ["C# (AOT) 387.1", "C# (JIT) 392.9", "C++ 435.5", "Go 340"]
+    y-axis "time, µs" 0 --> 600
+    bar [387.1, 392.9, -600, -600]
+    bar [-600, -600, -600, 340.0]
+    bar [-600, -600, 435.5, -600]

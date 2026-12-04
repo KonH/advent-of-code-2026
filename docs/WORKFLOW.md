@@ -81,12 +81,13 @@ scripts/build.sh N                      # fresh release builds (C# AOT, C# JIT, 
 scripts/bench.sh N                      # hyperfine + in-process medians + peak memory -> dayNN/bench/results.json
 python3 scripts/report.py NN            # table + mermaid charts into dayNN/README.md, chart-*.mmd (time + memory)
 scripts/render.sh N                     # PNGs in /workspace/aoc-reports/ (outside the repo), see below
-python3 scripts/update_index.py         # root README index table
+python3 scripts/update_index.py         # root README index table + points leaderboard (scripts/leaderboard.py)
+python3 scripts/leaderboard.py --png /workspace/aoc-reports/leaderboard.png   # leaderboard image
 ```
 
 Benchmark method (fixed for all days): in-process – the input file is read once, then parse, part 1 and part 2
 are timed separately for `BENCH_ITERS` (default 1000) iterations with the language's monotonic clock and the
-median is reported (for C# JIT that is the warmed-up steady state); process – `hyperfine -N --warmup 5 --min-runs 30`
+median is reported (the C# harness warms up for 600 ms first, so C# JIT is measured at its tiered-JIT steady state); process – `hyperfine -N --warmup 5 --min-runs 30`
 over the full program; **memory – peak resident set size (max RSS) of the whole process only** (no in-process memory
 measurement): `scripts/peakmem.py` runs each binary `PEAKMEM_RUNS` (default 21) times through the static launcher
 `scripts/maxrss.c` (`wait4`/`ru_maxrss`) and stores the median, in `results.json` as `peak_rss_kb`.
@@ -94,12 +95,29 @@ Build flags: C# Native AOT Release (`OptimizationPreference=Speed`, x86-64-v2 de
 Release, tiered compilation and dynamic PGO at their defaults, no ReadyToRun; C++ g++ `-O3 -march=x86-64-v2`; Go default
 `go build`. Run benchmarks when the machine is otherwise idle (check `uptime`), and do not run other heavy jobs meanwhile.
 
+### Highlighting and points (fully automatic, rules in `scripts/scoring.py`)
+
+* **Charts:** on every chart (speed total, parse, part 1, part 2, whole process, memory) the best bar is **green** and
+  the worst **red**, the rest blue (🟩/🟥 in prose). `xychart-beta` has no per-bar colors, so `report.py` draws one
+  bar series per color at the same x positions and puts the filler value `−axis max` (far below the axis, so nothing is
+  drawn) in the other series; the value is printed in the x-axis label. Verified in mermaid-cli 12.2 and in mermaid 11.4.1 / 11.12.3 (browser renderers like GitHub's).
+* **Points, two separate categories per day**, decided only among the four main variants (C# AOT, C# JIT, C++, Go):
+  **Speed** = in-process median parse + part 1 + part 2; **Memory** = peak RSS of the whole process. Best +1, worst −1,
+  others 0; ties are judged on the displayed value (speed 3 significant digits, memory 0.1 MB) and tied winners/losers split the point
+  (two tied best get +0.5 each); if everyone ties nobody scores. Extra optimised variants (`go-fast`, other `go-*`) are
+  drawn on the charts and listed in the tables with a `*`, but are never scored or colored.
+* `report.py` writes the day's **Points** table into `dayNN/README.md`; `update_index.py` (via `leaderboard.py`) regenerates the
+  cumulative **Leaderboard** (per category, total, per-day breakdown) in the root README from every `results.json`. Nothing is
+  edited by hand.
+
 `scripts/render.sh N` writes **three PNGs** (white background) to `/workspace/aoc-reports/`, which are attached to the chat report:
 
 * `dayNN-algo.png` – the algorithm flowchart (rendered from the first mermaid block of `dayNN/README.md` that
   starts with `flowchart`);
-* `dayNN-time.png` – the four time charts (parse, part 1, part 2, whole process) for all variants including C# (JIT);
+* `dayNN-time.png` – the five time charts (speed total, parse, part 1, part 2, whole process) for all variants including C# (JIT);
 * `dayNN-mem.png` – the separate peak-memory chart (MB) of the whole process for all variants.
+
+and `leaderboard.png` (cumulative standings, from `leaderboard.py --png`), attached to the chat report as well.
 
 ## 6. Document
 
@@ -114,8 +132,8 @@ be understandable by someone who has not read the puzzle:
   with a subgraph per sub-procedure worked well on day 4);
 * a **worked small example** (table or step list) that follows the algorithm by hand;
 * per-language implementation table and differences, including **C# (AOT) vs C# (JIT)**;
-* results table and benchmark summary (the generated `<!-- BENCH -->` block has time and memory tables and charts).
-  Do not publish answers.
+* results table and benchmark summary (the generated `<!-- BENCH -->` block has time and memory tables, the highlighted charts
+  and the day's points table; mention extra variants as unscored). Do not publish answers.
 
 ## 7. Commit (exactly one commit per day)
 
@@ -130,7 +148,7 @@ git push origin main
 
 The owner has not read the puzzle, so the report must explain it from scratch in plain, readable Russian
 (no dense jargon, no answers). Send it as one chat message with the three PNGs from `/workspace/aoc-reports/`
-(`dayNN-algo.png`, `dayNN-time.png`, `dayNN-mem.png`) and the commit URL. Template:
+(`dayNN-algo.png`, `dayNN-time.png`, `dayNN-mem.png`, `leaderboard.png`) and the commit URL. Template:
 
 ```
 **День N: <название>**
@@ -152,7 +170,14 @@ The owner has not read the puzzle, so the report must explain it from scratch in
 **Бенчмарки.** Таблица: C# (AOT) | C# (JIT) | C++ | Go ×
 (разбор, часть 1, часть 2 — в мкс, медиана внутри процесса; весь процесс — в мс; пиковая память процесса — в МБ).
 Картинки: dayNN-time.png (время) и dayNN-mem.png (память — отдельный график, только весь процесс).
-Короткий вывод: кто быстрее/экономнее и почему.
+На графиках лучший столбец зелёный, худший красный. Короткий вывод: кто быстрее/экономнее и почему.
+
+**Очки дня.** Две отдельные категории — скорость и память (лучший +1, худший −1, при равенстве очки делятся;
+дополнительные оптимизированные варианты вроде Go (fast) не участвуют). Таблица: вариант | очки за скорость |
+очки за память | итого за день.
+
+**Сводная таблица очков (накопительно).** Из корневого README (блок Leaderboard): место, вариант, скорость, память,
+итого + разбивка по дням; картинка leaderboard.png.
 
 Коммит: <URL>
 ```

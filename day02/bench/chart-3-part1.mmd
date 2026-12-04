@@ -1,0 +1,17 @@
+---
+config:
+  xyChart:
+    showDataLabel: false
+    width: 680
+    height: 420
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#7ea7dc, #2ea44f, #d73a49"
+---
+xychart-beta
+    title "Day 2: part 1, in-process median (µs)"
+    x-axis ["C# (AOT) 0.84", "C# (JIT) 1.4", "C++ 0.78", "Go 1.11"]
+    y-axis "time, µs" 0 --> 2
+    bar [0.84, -2, -2, 1.11]
+    bar [-2, -2, 0.78, -2]
+    bar [-2, 1.4, -2, -2]

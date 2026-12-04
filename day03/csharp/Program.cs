@@ -23,6 +23,14 @@ static void Bench(string text, int n)
 {
     long[] parse = new long[n], p1 = new long[n], p2 = new long[n];
     long sink = 0;
+    // Warm-up: the tiered JIT only promotes hot methods to optimised code after a ~100 ms quiet period, so run the
+    // whole workload for 600 ms before timing (a no-op for Native AOT, which is already fully optimised).
+    for (var warm = Stopwatch.StartNew(); warm.ElapsedMilliseconds < 600;)
+    {
+        var input = Solution.Parse(text);
+        sink ^= Solution.Part1(input);
+        sink ^= Solution.Part2(input);
+    }
     for (var i = 0; i < n; i++)
     {
         var t0 = Stopwatch.GetTimestamp();

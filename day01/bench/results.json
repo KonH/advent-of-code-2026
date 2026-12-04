@@ -1,6 +1,6 @@
 {
   "day": 1,
-  "date": "2026-12-03T10:58:36+01:00",
+  "date": "2026-12-04T08:41:18+01:00",
   "inproc_iterations": 1000,
   "machine": {
     "cpu": "Intel(R) Xeon(R) Processor",
@@ -8,6 +8,7 @@
     "kernel": "6.12.113+",
     "os": "Debian GNU/Linux 13 (trixie)",
     "dotnet": "10.0.404",
+    "dotnet_jit_runtime": "Microsoft.NETCore.App 10.0.15 [/home/box/.dotnet/shared/Microsoft.NETCore.App]",
     "gxx": "g++ (Debian 14.2.0-19) 14.2.0",
     "go": "go version go1.27.3 linux/amd64",
     "hyperfine": "hyperfine 1.19.0"
@@ -15,62 +16,107 @@
   "languages": {
     "csharp": {
       "process_ms": {
-        "mean": 2.053112942148763,
-        "stddev": 0.33022406946199906,
-        "median": 2.012179,
-        "min": 1.486102,
-        "max": 7.01882
+        "mean": 1.8795502645985387,
+        "stddev": 0.38196486384348727,
+        "median": 1.8428105000000001,
+        "min": 1.406298,
+        "max": 10.424333
       },
-      "process_runs": 1573,
+      "process_runs": 1644,
       "inproc_ns": {
-        "parse": 67182,
-        "part1": 37320,
-        "part2": 34298
+        "parse": 62736,
+        "part1": 32802,
+        "part2": 30101
+      },
+      "peak_rss_kb": {
+        "median_kb": 4300,
+        "min_kb": 4152,
+        "max_kb": 4360,
+        "runs": 21
+      }
+    },
+    "csharp-jit": {
+      "process_ms": {
+        "mean": 36.003880744680856,
+        "stddev": 6.080273448294503,
+        "median": 34.54745100000001,
+        "min": 31.836873,
+        "max": 81.22714
+      },
+      "process_runs": 94,
+      "inproc_ns": {
+        "parse": 45654,
+        "part1": 23107,
+        "part2": 19476
+      },
+      "peak_rss_kb": {
+        "median_kb": 28664,
+        "min_kb": 28504,
+        "max_kb": 28760,
+        "runs": 21
       }
     },
     "cpp": {
       "process_ms": {
-        "mean": 1.1429923031151552,
-        "stddev": 0.28495803222329885,
-        "median": 1.124358,
-        "min": 0.825478,
-        "max": 10.279746000000001
+        "mean": 1.0900206673212895,
+        "stddev": 0.20341693532524113,
+        "median": 1.0913490000000001,
+        "min": 0.7962410000000001,
+        "max": 8.052005000000001
       },
-      "process_runs": 2857,
+      "process_runs": 2546,
       "inproc_ns": {
-        "parse": 8098,
-        "part1": 17564,
-        "part2": 17657
+        "parse": 6599,
+        "part1": 17355,
+        "part2": 17490
+      },
+      "peak_rss_kb": {
+        "median_kb": 3832,
+        "min_kb": 3704,
+        "max_kb": 3908,
+        "runs": 21
       }
     },
     "go": {
       "process_ms": {
-        "mean": 1.6704602555205046,
-        "stddev": 0.2930095596907874,
-        "median": 1.6323300000000003,
-        "min": 1.130797,
-        "max": 5.331367
+        "mean": 1.544897856264776,
+        "stddev": 0.20506016584854023,
+        "median": 1.515265,
+        "min": 1.144922,
+        "max": 2.7654140000000003
       },
-      "process_runs": 1585,
+      "process_runs": 2115,
       "inproc_ns": {
-        "parse": 26345,
-        "part1": 127172,
-        "part2": 126620
+        "parse": 26713,
+        "part1": 128969,
+        "part2": 128610
+      },
+      "peak_rss_kb": {
+        "median_kb": 2376,
+        "min_kb": 2248,
+        "max_kb": 2376,
+        "runs": 21
       }
     },
     "go-fast": {
       "process_ms": {
-        "mean": 1.139778249411765,
-        "stddev": 0.20862347448818974,
-        "median": 1.089841,
-        "min": 0.7926810000000001,
-        "max": 2.900672
+        "mean": 1.1329777844328726,
+        "stddev": 0.27137510053169206,
+        "median": 1.068286,
+        "min": 0.8170250000000001,
+        "max": 12.089879000000002
       },
-      "process_runs": 2125,
+      "process_runs": 3456,
       "inproc_ns": {
-        "parse": 10457,
-        "part1": 8196,
-        "part2": 7740
+        "parse": 8952,
+        "part1": 7039,
+        "part2": 7284
+      },
+      "peak_rss_kb": {
+        "median_kb": 2268,
+        "min_kb": 2140,
+        "max_kb": 2268,
+        "runs": 21
       }
     }
   }

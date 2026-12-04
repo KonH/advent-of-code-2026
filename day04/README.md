@@ -157,21 +157,20 @@ close; the real differences are start-up and memory.
 All four implementations (C# AOT, C# JIT, C++, Go) produce identical answers on the real input (answers are not
 published because the input is private).
 
-**Benchmark summary** (details and charts below).
+**Benchmark summary** (details, charts and points below).
 
-* In-process (parse + part 1 + part 2): Go 335 µs, C# (AOT) 391 µs, C++ 431 µs, C# (JIT) 462 µs. Go is fastest because
+* In-process (parse + part 1 + part 2): Go 340 µs, C# (AOT) 387 µs, C# (JIT) 393 µs, C++ 436 µs. Go is fastest because
   `strings.Fields` returns substrings of the input buffer (no copying) while C# and C++ allocate a string per line.
-  Once warmed up, the JIT-compiled C# is within ~20 % of everything else; it is slowest in part 2 (202 µs vs 155 µs
-  for AOT), which I did not dig into further.
-* Whole process: Go 1.56 ms, C++ 1.63 ms, C# (AOT) 2.17 ms, **C# (JIT) 25.7 ms** - for a sub-millisecond workload
-  the JIT build spends over 99 % of its time starting the runtime and compiling methods.
-* Peak memory of the whole process: Go 2.2 MB, C++ 3.9 MB, C# (AOT) 3.9 MB, **C# (JIT) 27.6 MB** (runtime, JIT
+  The warmed-up JIT build is on par with the AOT build here.
+* Whole process: C++ 1.7 ms, Go 1.7 ms, C# (AOT) 2.2 ms, **C# (JIT) 25.6 ms** - for a sub-millisecond workload the
+  JIT build spends over 95 % of its time starting the runtime and compiling methods.
+* Peak memory of the whole process: Go 2.2 MB, C++ 3.9 MB, C# (AOT) 3.9 MB, **C# (JIT) 27.7 MB** (runtime, JIT
   and its metadata are resident).
 
 <!-- BENCH:START -->
 ## Benchmarks
 
-Measured 2026-12-04T08:24:10+01:00 on Intel(R) Xeon(R) Processor (8 logical cores), Debian GNU/Linux 13 (trixie), kernel 6.12.113+.
+Measured 2026-12-04T08:42:45+01:00 on Intel(R) Xeon(R) Processor (8 logical cores), Debian GNU/Linux 13 (trixie), kernel 6.12.113+.
 Toolchains: .NET 10.0.404, g++ (Debian 14.2.0-19) 14.2.0, go version go1.27.3 linux/amd64.
 C# is measured in two modes built from the same sources: **C# (AOT)** is a self-contained Native AOT executable
 (`PublishAot`), **C# (JIT)** is the ordinary framework-dependent Release build executed by the .NET runtime
@@ -179,8 +178,9 @@ C# is measured in two modes built from the same sources: **C# (AOT)** is a self-
 
 * **In-process**: the input file is read once, then parse / part 1 / part 2 are each timed separately
   over 1000 iterations with the language's monotonic clock; the **median** is reported.
-  For C# (JIT) this is the warmed-up steady state (the tiered JIT has long since optimised the hot loops);
-  the cost of JIT warm-up shows up only in the whole-process numbers.
+  The C# harness first runs the workload for 600 ms so that the tiered JIT has promoted the hot methods to
+  optimised code; C# (JIT) is therefore measured at its warmed-up steady state, and the cost of JIT warm-up
+  shows up only in the whole-process numbers.
 * **Process**: `hyperfine 1.19.0` with `-N --warmup 5 --min-runs 30`, i.e. full program run
   (process start-up, runtime init, file read, parse, both parts, output).
 * **Peak memory**: maximum resident set size (RSS) of the whole process, the median of the runs recorded in
@@ -189,99 +189,146 @@ C# is measured in two modes built from the same sources: **C# (AOT)** is a self-
 
 | Implementation | Parse, µs | Part 1, µs | Part 2, µs | Parse+P1+P2, µs | Process mean ± σ, ms | Process min, ms | Peak RSS, MB |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| C# (AOT) | 80.66 | 155.7 | 154.8 | 391.2 | 2.17 ± 0.23 | 1.67 | 3.9 |
-| C# (JIT) | 82.97 | 175.5 | 202.0 | 460.5 | 25.72 ± 0.97 | 23.91 | 27.6 |
-| C++ | 89.37 | 142.5 | 199.2 | 431.1 | 1.63 ± 0.23 | 1.31 | 3.9 |
-| Go | 61.74 | 124.4 | 148.9 | 335.0 | 1.56 ± 0.20 | 1.16 | 2.2 |
+| C# (AOT) | 78.22 | 157.2 | 151.7 | 387.1 | 2.17 ± 0.23 | 1.68 | 3.9 |
+| C# (JIT) | 82.14 | 165.0 | 145.8 | 392.9 | 25.63 ± 0.81 | 24.01 | 27.7 |
+| C++ | 90.86 | 143.8 | 200.9 | 435.5 | 1.69 ± 0.40 | 1.32 | 3.9 |
+| Go | 62.64 | 126.0 | 151.4 | 340.0 | 1.73 ± 0.94 | 1.21 | 2.2 |
+
+**Chart colours:** on every chart the best bar is 🟩 green and the worst 🟥 red (among the four scored
+implementations); everything else is blue. Lower is better everywhere.
 
 ```mermaid
 ---
 config:
   xyChart:
-    showDataLabel: true
-    width: 640
+    showDataLabel: false
+    width: 680
     height: 420
   themeVariables:
     xyChart:
-      plotColorPalette: "#7ea7dc"
+      plotColorPalette: "#7ea7dc, #2ea44f, #d73a49"
 ---
 xychart-beta
-    title "Day 4: parse, in-process median (µs, lower is better)"
-    x-axis ["C# (AOT)", "C# (JIT)", "C++", "Go"]
+    title "Day 4: speed (scored), parse+P1+P2 median (µs)"
+    x-axis ["C# (AOT) 387.1", "C# (JIT) 392.9", "C++ 435.5", "Go 340"]
+    y-axis "time, µs" 0 --> 600
+    bar [387.1, 392.9, -600, -600]
+    bar [-600, -600, -600, 340.0]
+    bar [-600, -600, 435.5, -600]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    showDataLabel: false
+    width: 680
+    height: 420
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#7ea7dc, #2ea44f, #d73a49"
+---
+xychart-beta
+    title "Day 4: parse, in-process median (µs)"
+    x-axis ["C# (AOT) 78.2", "C# (JIT) 82.1", "C++ 90.9", "Go 62.6"]
     y-axis "time, µs" 0 --> 200
-    bar [80.7, 83.0, 89.4, 61.7]
+    bar [78.2, 82.1, -200, -200]
+    bar [-200, -200, -200, 62.6]
+    bar [-200, -200, 90.9, -200]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    showDataLabel: true
-    width: 640
+    showDataLabel: false
+    width: 680
     height: 420
   themeVariables:
     xyChart:
-      plotColorPalette: "#7ea7dc"
+      plotColorPalette: "#7ea7dc, #2ea44f, #d73a49"
 ---
 xychart-beta
-    title "Day 4: part 1, in-process median (µs, lower is better)"
-    x-axis ["C# (AOT)", "C# (JIT)", "C++", "Go"]
+    title "Day 4: part 1, in-process median (µs)"
+    x-axis ["C# (AOT) 157.2", "C# (JIT) 165", "C++ 143.8", "Go 126"]
+    y-axis "time, µs" 0 --> 200
+    bar [157.2, -200, 143.8, -200]
+    bar [-200, -200, -200, 126.0]
+    bar [-200, 165.0, -200, -200]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    showDataLabel: false
+    width: 680
+    height: 420
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#7ea7dc, #2ea44f, #d73a49"
+---
+xychart-beta
+    title "Day 4: part 2, in-process median (µs)"
+    x-axis ["C# (AOT) 151.7", "C# (JIT) 145.8", "C++ 200.9", "Go 151.4"]
     y-axis "time, µs" 0 --> 300
-    bar [155.7, 175.5, 142.5, 124.4]
+    bar [151.7, -300, -300, 151.4]
+    bar [-300, 145.8, -300, -300]
+    bar [-300, -300, 200.9, -300]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    showDataLabel: true
-    width: 640
+    showDataLabel: false
+    width: 680
     height: 420
   themeVariables:
     xyChart:
-      plotColorPalette: "#7ea7dc"
+      plotColorPalette: "#7ea7dc, #2ea44f, #d73a49"
 ---
 xychart-beta
-    title "Day 4: part 2, in-process median (µs, lower is better)"
-    x-axis ["C# (AOT)", "C# (JIT)", "C++", "Go"]
-    y-axis "time, µs" 0 --> 300
-    bar [154.8, 202.0, 199.2, 148.9]
-```
-
-```mermaid
----
-config:
-  xyChart:
-    showDataLabel: true
-    width: 640
-    height: 420
-  themeVariables:
-    xyChart:
-      plotColorPalette: "#7ea7dc"
----
-xychart-beta
-    title "Day 4: whole process, hyperfine mean (ms, lower is better)"
-    x-axis ["C# (AOT)", "C# (JIT)", "C++", "Go"]
+    title "Day 4: whole process, mean (ms)"
+    x-axis ["C# (AOT) 2.17", "C# (JIT) 25.6", "C++ 1.69", "Go 1.73"]
     y-axis "time, ms" 0 --> 30
-    bar [2.17, 25.7, 1.63, 1.56]
+    bar [2.17, -30, -30, 1.73]
+    bar [-30, -30, 1.69, -30]
+    bar [-30, 25.6, -30, -30]
 ```
 
 ```mermaid
 ---
 config:
   xyChart:
-    showDataLabel: true
-    width: 640
+    showDataLabel: false
+    width: 680
     height: 420
   themeVariables:
     xyChart:
-      plotColorPalette: "#7ea7dc"
+      plotColorPalette: "#7ea7dc, #2ea44f, #d73a49"
 ---
 xychart-beta
-    title "Day 4: peak memory of the whole process (MB, lower is better)"
-    x-axis ["C# (AOT)", "C# (JIT)", "C++", "Go"]
+    title "Day 4: memory (scored), peak RSS of process (MB)"
+    x-axis ["C# (AOT) 3.9", "C# (JIT) 27.7", "C++ 3.9", "Go 2.2"]
     y-axis "peak RSS, MB" 0 --> 40
-    bar [3.9, 27.6, 3.88, 2.19]
+    bar [3.9, -40, 3.9, -40]
+    bar [-40, -40, -40, 2.2]
+    bar [-40, 27.7, -40, -40]
 ```
+
+### Points
+
+Two separate categories, decided only among the four main implementations (C# AOT, C# JIT, C++, Go): **Speed**
+(in-process parse + part 1 + part 2, median) and **Memory** (peak RSS of the whole process). Best 🟩 +1, worst 🟥 −1,
+the rest 0; ties are judged on the displayed value (speed to 3 significant digits, memory to 0.1 MB) and tied
+winners/losers split the point. Cumulative standings: [leaderboard in the root README](../README.md#leaderboard).
+
+| Implementation | Speed (parse+P1+P2), µs | Speed pts | Peak RSS, MB | Memory pts | Day total |
+|---|---:|:---:|---:|:---:|:---:|
+| C# (AOT) | 387.1 | 0 | 3.9 | 0 | 0 |
+| C# (JIT) | 392.9 | 0 | 27.7 | −1 | −1 |
+| C++ | 435.5 | −1 | 3.9 | 0 | −1 |
+| Go | 340.0 | +1 | 2.2 | +1 | +2 |
 
 <!-- BENCH:END -->
