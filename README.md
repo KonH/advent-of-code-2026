@@ -11,6 +11,7 @@ variant (for example `day01/go-fast`); build, test, run and bench scripts pick t
 | 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐⭐ | Go (fast) – 26.4 µs | Go (fast) – 1.14 ms | [day01](day01/README.md) |
 | 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | ⭐⭐ | C++ – 3.3 µs | C++ – 1.05 ms | [day02](day02/README.md) |
 | 3 | [Foggy Forest](https://adventofcode.com/2026/day/3) | ⭐⭐ | C# – 7.86 ms | C# – 10.40 ms | [day03](day03/README.md) |
+| 4 | [Perilous Pier](https://adventofcode.com/2026/day/4) | ⭐⭐ | Go – 352.6 µs | Go – 1.55 ms | [day04](day04/README.md) |
 <!-- INDEX:END -->
 
 Every `dayNN/README.md` contains the problem summary (in my own words), the approach, per-language implementation
