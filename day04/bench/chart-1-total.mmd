@@ -2,16 +2,16 @@
 config:
   xyChart:
     showDataLabel: false
-    width: 680
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
       plotColorPalette: "#7ea7dc, #2ea44f, #d73a49"
 ---
 xychart-beta
-    title "Day 4: speed (scored), parse+P1+P2 median (µs)"
-    x-axis ["C# (AOT) 387.1", "C# (JIT) 392.9", "C++ 435.5", "Go 340"]
-    y-axis "time, µs" 0 --> 600
-    bar [387.1, 392.9, -600, -600]
-    bar [-600, -600, -600, 340.0]
-    bar [-600, -600, 435.5, -600]
+    title "Day 4: speed (scored), parse+P1+P2 median (ms)"
+    x-axis ["C# (AOT) 0.46", "C# (JIT) 0.43", "C++ 0.49", "Go 0.41", "Rust 0.42", "Python 4.41", "Haskell 2.69"]
+    y-axis "time, ms" 0 --> 6
+    bar [0.46, 0.43, 0.49, -6, 0.42, -6, 2.69]
+    bar [-6, -6, -6, 0.41, -6, -6, -6]
+    bar [-6, -6, -6, -6, -6, 4.41, -6]

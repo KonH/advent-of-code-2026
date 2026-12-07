@@ -70,6 +70,13 @@ def update_readme():
     print("updated leaderboard in", p)
 
 
+TITLE = "Advent of Code 2026: points leaderboard"
+CAPTION = ["Speed (weighted, in-process medians): part 1 best +0.25 / worst -0.25, part 2 best +0.25 / worst -0.25,",
+           "total parse+P1+P2 best +0.5 / worst -0.5. Memory (peak RSS of the whole process): best +1 / worst -1.",
+           "Ties on the displayed value share the points. Scored: C# (AOT), C# (JIT), C++, Go, Rust, Python, Haskell;",
+           "extra variants (e.g. Go (fast)) are not scored."]
+
+
 def render_png(out):
     from PIL import Image, ImageDraw, ImageFont
     days, totals = compute()
@@ -82,7 +89,7 @@ def render_png(out):
     cols1 = [("#", 50), ("Implementation", 230), ("Speed", 110), ("Memory", 110), ("Total", 110)]
     rows1 = [(str(i), lab(v), scoring.fmt_pts(totals[v]["speed"]), scoring.fmt_pts(totals[v]["memory"]), scoring.fmt_pts(totals[v]["total"]), v)
              for i, v in enumerate(rk, 1)]
-    cols2 = [("Day", 330)] + [(lab(v), 140) for v in scoring.MAIN]
+    cols2 = [("Day", 300)] + [(lab(v), 125) for v in scoring.MAIN]
     rows2 = []
     for n, pts in days:
         r = [f"{n}. {tt.get(n, '')}"]
@@ -90,8 +97,9 @@ def render_png(out):
             s = pts.get("speed", {}).get(v); m = pts.get("memory", {}).get(v)
             r.append((f"{scoring.fmt_pts(s)} / {scoring.fmt_pts(m)}", (s or 0) + (m or 0)) if s is not None and m is not None else ("–", 0))
         rows2.append(r)
-    w = max(sum(c[1] for c in cols1), sum(c[1] for c in cols2)) + 2 * pad
-    h = pad + 50 + (len(rows1) + 1) * rowh + 50 + (len(rows2) + 1) * rowh + 60 + pad
+    w = int(max(sum(c[1] for c in cols1), sum(c[1] for c in cols2), *(F(13).getlength(t) for t in CAPTION),
+                F(19, True).getlength(TITLE)) + 2 * pad + 4)
+    h = pad + 50 + (len(rows1) + 1) * rowh + 50 + (len(rows2) + 1) * rowh + 60 + 20 * len(CAPTION) + pad
     img = Image.new("RGB", (w, h), "white"); d = ImageDraw.Draw(img)
 
     def tint(x):
@@ -111,7 +119,7 @@ def render_png(out):
                 d.text((x + 10 if j == 0 or name == "Implementation" else x + cw - 12, y + rowh / 2), text, fill="black",
                        font=F(15, name == "Total"), anchor="lm" if j == 0 or name == "Implementation" else "rm"); x += cw
         return y + rowh
-    d.text((pad, pad + 14), "Advent of Code 2026: points leaderboard", fill="black", font=F(19, True), anchor="lm")
+    d.text((pad, pad + 14), TITLE, fill="black", font=F(19, True), anchor="lm")
     y = pad + 50
     r1 = []
     for i, nm, s, m, t, v in rows1:
@@ -120,8 +128,9 @@ def render_png(out):
     y = table(y, cols1, r1) + 20
     d.text((pad, y + 14), "Per day (speed points / memory points)", fill="black", font=F(17, True), anchor="lm")
     y = table(y + 34, cols2, [[r[0]] + [(c[0], tint(c[1])) if isinstance(c, tuple) else c for c in r[1:]] for r in rows2]) + 20
-    d.text((pad, y + 8), "Per day and category: best +1 (green), worst −1 (red), ties split the point. Speed = in-process parse+part1+part2; Memory = peak RSS of the process. Extras are not scored.",
-           fill=(90, 90, 90), font=F(13), anchor="lm")
+    for k, line in enumerate(CAPTION):
+        d.text((pad, y + 8 + 20 * k), line, fill=(90, 90, 90), font=F(13), anchor="lm")
+    y += 20 * (len(CAPTION) - 1)
     img.crop((0, 0, w, y + 30)).save(out)
     print("wrote", out)
 

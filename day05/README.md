@@ -120,7 +120,7 @@ layer (for example 9 from `9 [1->9]`) are skipped, which is what keeps the searc
   my input (8 308 reachable values × 9 buttons). Memory is a 10 000-entry array plus the stack. This takes about
   0.6–1.1 ms; the dominant cost is the `[A->B]` buttons, which convert the number to a decimal string, replace and
   parse it back (one or two short heap strings per press). A digit-by-digit numeric replace would be faster, but the
-  string version is the natural, readable way to express "replace digits" in all three languages and keeps the
+  string version is the natural, readable way to express "replace digits" in all six languages and keeps the
   algorithm identical everywhere.
 
 ## Implementation notes per language
@@ -138,16 +138,31 @@ layer (for example 9 from `9 [1->9]`) are skipped, which is what keeps the searc
 `[A->B]` path and in containers. C++ is fastest in part 2: `std::to_string` of a ≤ 4-digit number fits the small
 string buffer (no heap allocation) and `from_chars` is a tight loop. C# and Go allocate a new string for the
 number and another one for the replaced text on every replace press (and Go's `map` / C#'s `HashSet` hashing costs a
-bit in part 1). Go's parse uses the general `regexp` engine, but on a 50-byte input that is only ~2 µs; C++'s hand
-scan is 0.36 µs.
+bit in part 1). Go's parse uses the general `regexp` engine, but on a 50-byte input that is only ~3 µs; C++'s hand
+scan is 0.4 µs.
 
 **C# (AOT) vs C# (JIT)** use exactly the same sources. AOT is the self-contained Native AOT executable (machine code
 produced at build time, no JIT, no runtime to load); JIT is the ordinary framework-dependent Release build whose
 methods are compiled at first call and later recompiled by the tiered JIT with dynamic PGO. After the 600 ms warm-up
-the JIT build is actually **faster in process** (677 µs vs 826 µs): dynamic PGO devirtualises and inlines the hot
+the JIT build is actually **faster in process** (806 µs vs 943 µs): dynamic PGO devirtualises and inlines the hot
 `Press` switch / string path based on the observed button kinds, which static AOT compilation cannot. But as a whole
-process the JIT build needs ~39 ms (runtime start-up and JIT compilation) versus 2.8 ms for AOT, and 32 MB of peak
+process the JIT build needs ~48 ms (runtime start-up and JIT compilation) versus 3.3 ms for AOT, and 32 MB of peak
 memory versus 4.5 MB.
+
+### Rust, Python and Haskell
+
+**Rust, Python and Haskell** implement exactly the same algorithm. Rust is written with iterators, `enum`/`match` and
+the standard collections, without `unsafe` or external crates; Python is plain, readable standard-library code (no
+NumPy); Haskell is pure functional code with strict containers, and its benchmark harness forces every result with
+`Control.DeepSeq.force` so laziness cannot skip work.
+
+| | Rust | Python | Haskell |
+|---|---|---|---|
+| Button | `enum Button` with data per variant, `impl FromStr`, `match` in `press` | frozen `@dataclass` with a `kind` field, parsed with `re` | algebraic data type, `press` by pattern matching |
+| Text operations (replace, octal) | `to_string().replace(…)`, `format!("{v:o}")` | `str.replace`, `oct()` / `format(v, "o")` | hand-written `replaceAll`, `Numeric.showOct` |
+| Part 1 (3 presses) | layered BFS with `HashSet<i64>` and a `Vec` frontier | layered BFS with `set` | layered BFS with `Data.IntSet` (`difference` / `union`) |
+| Part 2 (screen 0–9999) | DFS with a `Vec<bool>` of 10 000 flags | DFS with a list of flags | DFS with `Data.IntSet` |
+| Tests | `cargo test` | `unittest` | `--self-test` |
 
 ## Results
 
@@ -156,21 +171,25 @@ memory versus 4.5 MB.
 | 1 | ✅ accepted |
 | 2 | ✅ accepted |
 
-All four implementations (C# AOT, C# JIT, C++, Go) produce identical answers on the real input (answers are not
+All seven implementations (C# AOT, C# JIT, C++, Go, Rust, Python, Haskell) produce identical answers on the real input (answers are not
 published because the input is private).
 
 **Benchmark summary** (details, charts and points below).
 
-* In-process (parse + part 1 + part 2): C++ 574 µs, C# (JIT) 677 µs, C# (AOT) 826 µs, Go 1093 µs. Part 2 is
-  practically the whole cost; C++ wins because its small strings in the `[A->B]` path never touch the heap.
-* Whole process: C++ 1.75 ms, Go 2.70 ms, C# (AOT) 2.77 ms, **C# (JIT) 39.4 ms** (runtime start-up + JIT).
-* Peak memory of the whole process: Go 2.8 MB, C++ 3.7 MB, C# (AOT) 4.5 MB, **C# (JIT) 32.2 MB**.
+* In-process total (parse + part 1 + part 2): C++ 641 µs, C# (JIT) 806 µs, C# (AOT) 943 µs, Rust 1.00 ms, Go 1.21 ms,
+  Python 10.8 ms, **Haskell 22.3 ms**. Part 2 (the search over all 10 000 screen values) is practically the whole cost:
+  every press of a "replace digits" button formats and re-parses a number. C++ wins because its short strings stay in
+  the small-string buffer; Rust and Go allocate a `String` per press. Haskell's `String` (a linked list) makes these
+  text operations the most expensive.
+* Whole process: C++ 2.0 ms, Rust 2.0 ms, Go 3.2 ms, C# (AOT) 3.3 ms, Haskell 27 ms, Python 42 ms, **C# (JIT) 48 ms**.
+* Peak memory: Rust 2.1 MB, Go 2.7 MB, C++ 3.7 MB, C# (AOT) 4.5 MB, Haskell 8.3 MB, Python 12.2 MB, **C# (JIT) 32 MB**.
+* Points: speed – C# (JIT) +0.25 (part 1), C++ +0.75 (part 2 + total), Haskell −1; memory – Rust +1, C# (JIT) −1.
 
 <!-- BENCH:START -->
 ## Benchmarks
 
-Measured 2026-12-05T06:35:40+01:00 on Intel(R) Xeon(R) Processor (8 logical cores), Debian GNU/Linux 13 (trixie), kernel 6.12.113+.
-Toolchains: .NET 10.0.404, g++ (Debian 14.2.0-19) 14.2.0, go version go1.27.3 linux/amd64.
+Measured 2026-12-07T08:03:20+01:00 on Intel(R) Xeon(R) Processor (8 logical cores), Debian GNU/Linux 13 (trixie), kernel 6.12.113+.
+Toolchains: .NET 10.0.404, g++ (Debian 14.2.0-19) 14.2.0, go version go1.27.3 linux/amd64, rustc 1.100.1 (20ddd0171 2026-11-25), Python 3.13.5 (CPython), GHC 9.10.3.
 C# is measured in two modes built from the same sources: **C# (AOT)** is a self-contained Native AOT executable
 (`PublishAot`), **C# (JIT)** is the ordinary framework-dependent Release build executed by the .NET runtime
 (tiered JIT, dynamic PGO and other defaults, no ReadyToRun).
@@ -188,12 +207,15 @@ C# is measured in two modes built from the same sources: **C# (AOT)** is a self-
 
 | Implementation | Parse, µs | Part 1, µs | Part 2, µs | Parse+P1+P2, µs | Process mean ± σ, ms | Process min, ms | Peak RSS, MB |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| C# (AOT) | 2.49 | 4.21 | 819.5 | 826.2 | 2.77 ± 0.26 | 2.21 | 4.5 |
-| C# (JIT) | 2.27 | 3.19 | 671.5 | 676.9 | 39.42 ± 2.47 | 37.45 | 32.2 |
-| C++ | 0.359 | 4.28 | 569.3 | 574.0 | 1.75 ± 0.18 | 1.36 | 3.7 |
-| Go | 2.31 | 7.88 | 1083.0 | 1093.2 | 2.70 ± 0.29 | 2.10 | 2.8 |
+| C# (AOT) | 2.91 | 4.76 | 935.1 | 942.7 | 3.31 ± 0.40 | 2.49 | 4.5 |
+| C# (JIT) | 2.81 | 4.14 | 798.7 | 805.6 | 48.09 ± 4.96 | 43.25 | 32.1 |
+| C++ | 0.443 | 4.96 | 636.0 | 641.4 | 1.99 ± 2.00 | 1.51 | 3.7 |
+| Go | 3.30 | 9.75 | 1196.5 | 1209.6 | 3.16 ± 0.48 | 2.34 | 2.7 |
+| Rust | 0.510 | 5.73 | 997.4 | 1003.6 | 1.99 ± 0.26 | 1.54 | 2.1 |
+| Python | 11.54 | 34.10 | 10710.0 | 10755.6 | 41.84 ± 5.99 | 36.08 | 12.2 |
+| Haskell | 8.66 | 49.24 | 22193.6 | 22251.5 | 26.87 ± 4.03 | 22.93 | 8.3 |
 
-**Chart colours:** on every chart the best bar is 🟩 green and the worst 🟥 red (among the four scored
+**Chart colours:** on every chart the best bar is 🟩 green and the worst 🟥 red (among the seven scored
 implementations); everything else is blue. Lower is better everywhere.
 
 ```mermaid
@@ -201,7 +223,7 @@ implementations); everything else is blue. Lower is better everywhere.
 config:
   xyChart:
     showDataLabel: false
-    width: 680
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -209,11 +231,11 @@ config:
 ---
 xychart-beta
     title "Day 5: speed (scored), parse+P1+P2 median (ms)"
-    x-axis ["C# (AOT) 0.83", "C# (JIT) 0.68", "C++ 0.57", "Go 1.09"]
-    y-axis "time, ms" 0 --> 2
-    bar [0.83, 0.68, -2, -2]
-    bar [-2, -2, 0.57, -2]
-    bar [-2, -2, -2, 1.09]
+    x-axis ["C# (AOT) 0.94", "C# (JIT) 0.81", "C++ 0.64", "Go 1.21", "Rust 1", "Python 10.8", "Haskell 22.3"]
+    y-axis "time, ms" 0 --> 30
+    bar [0.94, 0.81, -30, 1.21, 1.0, 10.8, -30]
+    bar [-30, -30, 0.64, -30, -30, -30, -30]
+    bar [-30, -30, -30, -30, -30, -30, 22.3]
 ```
 
 ```mermaid
@@ -221,7 +243,7 @@ xychart-beta
 config:
   xyChart:
     showDataLabel: false
-    width: 680
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -229,11 +251,11 @@ config:
 ---
 xychart-beta
     title "Day 5: parse, in-process median (µs)"
-    x-axis ["C# (AOT) 2.49", "C# (JIT) 2.27", "C++ 0.36", "Go 2.31"]
-    y-axis "time, µs" 0 --> 3
-    bar [-3, 2.27, -3, 2.31]
-    bar [-3, -3, 0.36, -3]
-    bar [2.49, -3, -3, -3]
+    x-axis ["C# (AOT) 2.91", "C# (JIT) 2.81", "C++ 0.44", "Go 3.3", "Rust 0.51", "Python 11.5", "Haskell 8.67"]
+    y-axis "time, µs" 0 --> 20
+    bar [2.91, 2.81, -20, 3.3, 0.51, -20, 8.67]
+    bar [-20, -20, 0.44, -20, -20, -20, -20]
+    bar [-20, -20, -20, -20, -20, 11.5, -20]
 ```
 
 ```mermaid
@@ -241,7 +263,7 @@ xychart-beta
 config:
   xyChart:
     showDataLabel: false
-    width: 680
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -249,11 +271,11 @@ config:
 ---
 xychart-beta
     title "Day 5: part 1, in-process median (µs)"
-    x-axis ["C# (AOT) 4.21", "C# (JIT) 3.19", "C++ 4.28", "Go 7.88"]
-    y-axis "time, µs" 0 --> 10
-    bar [4.21, -10, 4.28, -10]
-    bar [-10, 3.19, -10, -10]
-    bar [-10, -10, -10, 7.88]
+    x-axis ["C# (AOT) 4.76", "C# (JIT) 4.14", "C++ 4.96", "Go 9.75", "Rust 5.73", "Python 34.1", "Haskell 49.2"]
+    y-axis "time, µs" 0 --> 60
+    bar [4.76, -60, 4.96, 9.75, 5.73, 34.1, -60]
+    bar [-60, 4.14, -60, -60, -60, -60, -60]
+    bar [-60, -60, -60, -60, -60, -60, 49.2]
 ```
 
 ```mermaid
@@ -261,7 +283,7 @@ xychart-beta
 config:
   xyChart:
     showDataLabel: false
-    width: 680
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -269,11 +291,11 @@ config:
 ---
 xychart-beta
     title "Day 5: part 2, in-process median (ms)"
-    x-axis ["C# (AOT) 0.82", "C# (JIT) 0.67", "C++ 0.57", "Go 1.08"]
-    y-axis "time, ms" 0 --> 2
-    bar [0.82, 0.67, -2, -2]
-    bar [-2, -2, 0.57, -2]
-    bar [-2, -2, -2, 1.08]
+    x-axis ["C# (AOT) 0.94", "C# (JIT) 0.8", "C++ 0.64", "Go 1.2", "Rust 1", "Python 10.7", "Haskell 22.2"]
+    y-axis "time, ms" 0 --> 30
+    bar [0.94, 0.8, -30, 1.2, 1.0, 10.7, -30]
+    bar [-30, -30, 0.64, -30, -30, -30, -30]
+    bar [-30, -30, -30, -30, -30, -30, 22.2]
 ```
 
 ```mermaid
@@ -281,7 +303,7 @@ xychart-beta
 config:
   xyChart:
     showDataLabel: false
-    width: 680
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -289,11 +311,11 @@ config:
 ---
 xychart-beta
     title "Day 5: whole process, mean (ms)"
-    x-axis ["C# (AOT) 2.77", "C# (JIT) 39.4", "C++ 1.75", "Go 2.7"]
-    y-axis "time, ms" 0 --> 50
-    bar [2.77, -50, -50, 2.7]
-    bar [-50, -50, 1.75, -50]
-    bar [-50, 39.4, -50, -50]
+    x-axis ["C# (AOT) 3.31", "C# (JIT) 48.1", "C++ 1.99", "Go 3.16", "Rust 1.99", "Python 41.8", "Haskell 26.9"]
+    y-axis "time, ms" 0 --> 60
+    bar [3.31, -60, -60, 3.16, -60, 41.8, 26.9]
+    bar [-60, -60, 1.99, -60, 1.99, -60, -60]
+    bar [-60, 48.1, -60, -60, -60, -60, -60]
 ```
 
 ```mermaid
@@ -301,7 +323,7 @@ xychart-beta
 config:
   xyChart:
     showDataLabel: false
-    width: 680
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -309,25 +331,29 @@ config:
 ---
 xychart-beta
     title "Day 5: memory (scored), peak RSS of process (MB)"
-    x-axis ["C# (AOT) 4.5", "C# (JIT) 32.2", "C++ 3.7", "Go 2.8"]
+    x-axis ["C# (AOT) 4.5", "C# (JIT) 32.1", "C++ 3.7", "Go 2.7", "Rust 2.1", "Python 12.2", "Haskell 8.3"]
     y-axis "peak RSS, MB" 0 --> 40
-    bar [4.5, -40, 3.7, -40]
-    bar [-40, -40, -40, 2.8]
-    bar [-40, 32.2, -40, -40]
+    bar [4.5, -40, 3.7, 2.7, -40, 12.2, 8.3]
+    bar [-40, -40, -40, -40, 2.1, -40, -40]
+    bar [-40, 32.1, -40, -40, -40, -40, -40]
 ```
 
 ### Points
 
-Two separate categories, decided only among the four main implementations (C# AOT, C# JIT, C++, Go): **Speed**
-(in-process parse + part 1 + part 2, median) and **Memory** (peak RSS of the whole process). Best 🟩 +1, worst 🟥 −1,
-the rest 0; ties are judged on the displayed value (speed to 3 significant digits, memory to 0.1 MB) and tied
-winners/losers split the point. Cumulative standings: [leaderboard in the root README](../README.md#leaderboard).
+Two separate categories, decided only among the seven main implementations (C# AOT, C# JIT, C++, Go, Rust, Python,
+Haskell). **Speed** is weighted (in-process medians): best part 1 +0.25 / worst −0.25, best part 2 +0.25 / worst −0.25,
+best total parse + part 1 + part 2 +0.5 / worst −0.5. **Memory** (peak RSS of the whole process): best 🟩 +1,
+worst 🟥 −1. Everybody else gets 0; ties are judged on the displayed value (times to 3 significant digits, memory to
+0.1 MB) and tied winners/losers share the weight equally. The chart colours of the speed chart follow the total. Cumulative standings: [leaderboard in the root README](../README.md#leaderboard).
 
-| Implementation | Speed (parse+P1+P2), µs | Speed pts | Peak RSS, MB | Memory pts | Day total |
-|---|---:|:---:|---:|:---:|:---:|
-| C# (AOT) | 826.2 | 0 | 4.5 | 0 | 0 |
-| C# (JIT) | 676.9 | 0 | 32.2 | −1 | −1 |
-| C++ | 574.0 | +1 | 3.7 | 0 | +1 |
-| Go | 1093.2 | −1 | 2.8 | +1 | 0 |
+| Implementation | Total (parse+P1+P2), µs | Part 1 pts (±0.25) | Part 2 pts (±0.25) | Total pts (±0.5) | **Speed pts** | Peak RSS, MB | **Memory pts** (±1) | **Day total** |
+|---|---:|:---:|:---:|:---:|:---:|---:|:---:|:---:|
+| C# (AOT) | 942.7 | 0 | 0 | 0 | **0** | 4.5 | **0** | **0** |
+| C# (JIT) | 805.6 | +0.25 | 0 | 0 | **+0.25** | 32.1 | **−1** | **−0.75** |
+| C++ | 641.4 | 0 | +0.25 | +0.5 | **+0.75** | 3.7 | **0** | **+0.75** |
+| Go | 1209.6 | 0 | 0 | 0 | **0** | 2.7 | **0** | **0** |
+| Rust | 1003.6 | 0 | 0 | 0 | **0** | 2.1 | **+1** | **+1** |
+| Python | 10755.6 | 0 | 0 | 0 | **0** | 12.2 | **0** | **0** |
+| Haskell | 22251.5 | −0.25 | −0.25 | −0.5 | **−1** | 8.3 | **0** | **−1** |
 
 <!-- BENCH:END -->

@@ -11,3 +11,5 @@ inputs/
 .bench-tmp/
 node_modules/
 __pycache__/
+**/target/
+*.hi

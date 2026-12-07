@@ -38,6 +38,15 @@ A small example followed by hand through the algorithm.
 C# (AOT) vs C# (JIT): same sources; AOT is a self-contained Native AOT executable, JIT is the ordinary
 framework-dependent Release build. Differences: …
 
+| | Rust | Python | Haskell |
+|---|---|---|---|
+| Parse | | | |
+| Part 1 | | | |
+| Part 2 | | | |
+| Tests | `cargo test` | `unittest` (`test_solution.py`) | `--self-test` in the binary |
+
+Differences between the languages (data structures, what is idiomatic, what costs time or memory): …
+
 ## Results
 
 | Part | Result |
@@ -45,8 +54,12 @@ framework-dependent Release build. Differences: …
 | 1 | |
 | 2 | |
 
-All implementations (C# AOT, C# JIT, C++, Go) produce identical answers on the real input (answers are not
-published because the input is private).
+All implementations (C# AOT, C# JIT, C++, Go, Rust, Python, Haskell) produce identical answers on the real input
+(answers are not published because the input is private).
+
+Benchmark summary: who is fastest / leanest and why. Points (generated below): Speed is weighted – part 1 best +0.25 /
+worst −0.25, part 2 best +0.25 / worst −0.25, total parse + part 1 + part 2 best +0.5 / worst −0.5; Memory (peak RSS)
+best +1 / worst −1; ties on the displayed value share the points.
 
 <!-- BENCH:START -->
 <!-- BENCH:END -->

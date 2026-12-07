@@ -2,7 +2,7 @@
 config:
   xyChart:
     showDataLabel: false
-    width: 680
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -10,8 +10,8 @@ config:
 ---
 xychart-beta
     title "Day 7: memory (scored), peak RSS of process (MB)"
-    x-axis ["C# (AOT) 4.9", "C# (JIT) 37.7", "C++ 4", "Go 3"]
+    x-axis ["C# (AOT) 4.9", "C# (JIT) 37.6", "C++ 4", "Go 3", "Rust 2.5", "Python 13.4", "Haskell 10.4"]
     y-axis "peak RSS, MB" 0 --> 50
-    bar [4.9, -50, 4.0, -50]
-    bar [-50, -50, -50, 3.0]
-    bar [-50, 37.7, -50, -50]
+    bar [4.9, -50, 4.0, 3.0, -50, 13.4, 10.4]
+    bar [-50, -50, -50, -50, 2.5, -50, -50]
+    bar [-50, 37.6, -50, -50, -50, -50, -50]

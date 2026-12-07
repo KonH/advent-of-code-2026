@@ -1,20 +1,29 @@
 """Scoring and chart highlighting shared by report.py and leaderboard.py.
 
-Two separate categories per day, each decided only among the four main implementations
-(MAIN = C# AOT, C# JIT, C++, Go); extra optimised variants such as day 1's "Go (fast)" are shown on the
-charts but never scored and never coloured:
+Two separate categories per day, decided only among the seven main implementations
+(MAIN = C# AOT, C# JIT, C++, Go, Rust, Python, Haskell); extra optimised variants such as day 1's "Go (fast)" are
+shown on the charts but never scored and never coloured.
 
-  speed   value = in-process median parse + part 1 + part 2, in µs (smaller is better)
-  memory  value = peak resident set size of the whole process, in MB (smaller is better)
+  speed   weighted, up to +1 / -1 per day in total:
+            part 1 in-process median            best +0.25, worst -0.25
+            part 2 in-process median            best +0.25, worst -0.25
+            total (parse + part 1 + part 2)     best +0.5,  worst -0.5
+  memory  peak resident set size of the whole process: best +1, worst -1
 
-Best variant +1, worst variant -1, everybody else 0. Ties are decided on the value as displayed
-(speed: 3 significant digits of the µs total; memory: 0.1 MB); tied winners (or tied losers) share the
-point equally (two tied best get +0.5 each). If every competitor ties, nobody scores.
+Ties are decided on the value as displayed (times: 3 significant digits of the µs value; memory: 0.1 MB); tied
+winners (or tied losers) share the weight equally (two tied best totals get +0.25 each). If every competitor ties in a
+component, nobody scores in it (e.g. a day without part 2).
 """
 import json, math, os
 
-MAIN = ["csharp", "csharp-jit", "cpp", "go"]
+MAIN = ["csharp", "csharp-jit", "cpp", "go", "rust", "python", "haskell"]
 CATEGORIES = ("speed", "memory")
+# speed components: (key, weight, value function on a results.json language entry, in µs)
+SPEED_PARTS = (
+    ("part1", 0.25, lambda e: e["inproc_ns"]["part1"] / 1000.0),
+    ("part2", 0.25, lambda e: e["inproc_ns"]["part2"] / 1000.0),
+    ("total", 0.5, lambda e: sum(e["inproc_ns"].values()) / 1000.0),
+)
 
 
 def _sig3(x):
@@ -53,32 +62,47 @@ def _classify(values, scored, key):
     return out
 
 
+def _award(cat, vals, weight):
+    """vals: {variant: value}. Returns {variant: points} with best +weight, worst -weight (ties share)."""
+    p = {k: 0.0 for k in vals}
+    if len(vals) < 2:
+        return p
+    cls = classify_cat(cat, vals)
+    best = [k for k, c in cls.items() if c == "best"]
+    worst = [k for k, c in cls.items() if c == "worst"]
+    for k in best:
+        p[k] += weight / len(best)
+    for k in worst:
+        p[k] -= weight / len(worst)
+    return p
+
+
+def speed_breakdown(results):
+    """{component: {variant: points}} for the speed components (part1, part2, total)."""
+    L = results["languages"]
+    present = [k for k in MAIN if k in L]
+    return {key: _award("speed", {k: fn(L[k]) for k in present}, w) for key, w, fn in SPEED_PARTS}
+
+
 def day_points(results):
     """results: parsed results.json. Returns {category: {variant: points}} for the scored variants present."""
     L = results["languages"]
     pts = {}
-    for cat in CATEGORIES:
-        fn = speed_value if cat == "speed" else memory_value
-        vals = {k: fn(L[k]) for k in MAIN if k in L}
-        vals = {k: v for k, v in vals.items() if v is not None}
-        if len(vals) < 2:
-            continue
-        cls = classify_cat(cat, vals)
-        best = [k for k, c in cls.items() if c == "best"]
-        worst = [k for k, c in cls.items() if c == "worst"]
-        p = {k: 0.0 for k in vals}
-        for k in best:
-            p[k] += 1.0 / len(best)
-        for k in worst:
-            p[k] -= 1.0 / len(worst)
-        pts[cat] = p
+    present = [k for k in MAIN if k in L]
+    if len(present) >= 2:
+        sb = speed_breakdown(results)
+        pts["speed"] = {k: sum(sb[c][k] for c in sb) for k in present}
+    mem = {k: memory_value(L[k]) for k in present}
+    mem = {k: v for k, v in mem.items() if v is not None}
+    if len(mem) >= 2:
+        pts["memory"] = _award("memory", mem, 1.0)
     return pts
 
 
 def fmt_pts(x):
     if abs(x) < 1e-9:
         return "0"
-    s = f"{abs(x):.2f}".rstrip("0").rstrip(".")
+    s = f"{abs(x):.3f}".rstrip("0").rstrip(".")
     return ("+" if x > 0 else "−") + s
 
 

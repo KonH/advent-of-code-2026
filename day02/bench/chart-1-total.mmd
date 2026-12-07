@@ -2,7 +2,7 @@
 config:
   xyChart:
     showDataLabel: false
-    width: 680
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -10,8 +10,8 @@ config:
 ---
 xychart-beta
     title "Day 2: speed (scored), parse+P1+P2 median (µs)"
-    x-axis ["C# (AOT) 11.4", "C# (JIT) 6.93", "C++ 2.75", "Go 6.91"]
-    y-axis "time, µs" 0 --> 20
-    bar [-20, 6.93, -20, 6.91]
-    bar [-20, -20, 2.75, -20]
-    bar [11.4, -20, -20, -20]
+    x-axis ["C# (AOT) 12.4", "C# (JIT) 8.13", "C++ 3.57", "Go 7.71", "Rust 1.88", "Python 102.9", "Haskell 56.6"]
+    y-axis "time, µs" 0 --> 200
+    bar [12.4, 8.13, 3.57, 7.71, -200, -200, 56.6]
+    bar [-200, -200, -200, -200, 1.88, -200, -200]
+    bar [-200, -200, -200, -200, -200, 102.9, -200]

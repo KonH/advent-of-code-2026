@@ -5,6 +5,10 @@
 #   csharp-jit : same project, PublishAot=false: framework-dependent Release build run by the JIT (tiered, PGO defaults)
 #   C++     : CMake Release (-O3, C++23), g++
 #   Go / go-*: go build (default gc optimizations)
+#   rust       : cargo build --release (opt-level 3), target dir in .bin
+#   python     : no compilation; main.py is installed as an executable script `dayNN` (shebang /usr/bin/python3)
+#                next to solution.py, and the bytecode is precompiled
+#   haskell    : ghc -O2 --make (only GHC boot packages: base, containers, array, deepseq)
 source "$(dirname "$0")/common.sh"
 D=$(day_pad "$1"); SRC="$ROOT/day$D"; OUT="$ROOT/.bin/day$D"
 mapfile -t VARIANTS < <(day_variants "$1")
@@ -36,6 +40,23 @@ for v in "${VARIANTS[@]}"; do
     go|go-*)
       echo "== Go ($v)"
       (cd "$SRC/$v" && go build -trimpath -o "$OUT/$v/day$D" .)
+      ;;
+    rust)
+      echo "== Rust"
+      cargo build --release --quiet --manifest-path "$SRC/rust/Cargo.toml" --target-dir "$OUT/rust-target"
+      cp "$OUT/rust-target/release/day$D" "$OUT/rust/day$D"
+      ;;
+    python)
+      echo "== Python ($(python3 -c 'import platform; print(platform.python_version())'))"
+      rm -rf "$OUT/python"; mkdir -p "$OUT/python"
+      cp "$SRC/python/"*.py "$OUT/python/"
+      { echo '#!/usr/bin/python3'; tail -n +2 "$SRC/python/main.py"; } > "$OUT/python/day$D"
+      chmod +x "$OUT/python/day$D"
+      python3 -m compileall -q "$OUT/python" >/dev/null
+      ;;
+    haskell)
+      echo "== Haskell (GHC $(ghc --numeric-version))"
+      ghc -O2 --make -v0 -outputdir "$OUT/haskell-obj" -i"$SRC/haskell" -o "$OUT/haskell/day$D" "$SRC/haskell/Main.hs"
       ;;
     *)
       echo "unknown variant $v" >&2; exit 1

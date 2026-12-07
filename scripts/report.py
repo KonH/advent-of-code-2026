@@ -63,7 +63,7 @@ def chart(title, values, cat, unit_hint):
         row = [vals[v] if cls[v] == kind else filler for v in order]
         if any(x != filler for x in row):
             series.append(row); palette.append(colour)
-    width = max(640, 170 * len(order))
+    width = max(640, 150 * len(order))
     bars = "".join(f'    bar [{", ".join(str(x) for x in row)}]\n' for row in series)
     return (front(width, palette) + f'xychart-beta\n    title "Day {int(d)}: {title} ({unit})"\n'
             f'    x-axis [{", ".join(chr(34) + l + chr(34) for l in labels)}]\n'
@@ -99,24 +99,35 @@ for l in order:
 
 # points
 pts = scoring.day_points(r)
-prow = ["| Implementation | Speed (parse+P1+P2), µs | Speed pts | Peak RSS, MB | Memory pts | Day total |", "|---|---:|:---:|---:|:---:|:---:|"]
+sb = scoring.speed_breakdown(r)
+prow = ["| Implementation | Total (parse+P1+P2), µs | Part 1 pts (±0.25) | Part 2 pts (±0.25) | Total pts (±0.5) | "
+        "**Speed pts** | Peak RSS, MB | **Memory pts** (±1) | **Day total** |",
+        "|---|---:|:---:|:---:|:---:|:---:|---:|:---:|:---:|"]
 for l in order:
     sp = pts.get("speed", {}).get(l); mp = pts.get("memory", {}).get(l)
     tot = (sp or 0) + (mp or 0)
     mem = scoring.memory_value(L[l])
+    comp = lambda c: scoring.fmt_pts(sb[c][l]) if l in sb.get(c, {}) else "–"
     prow.append(f'| {name[l]}{"*" if l in extra else ""} | {fmt(scoring.speed_value(L[l]))} | '
-                f'{scoring.fmt_pts(sp) if sp is not None else "–"} | {"%.1f" % mem if mem is not None else "–"} | '
-                f'{scoring.fmt_pts(mp) if mp is not None else "–"} | '
-                f'{scoring.fmt_pts(tot) if sp is not None or mp is not None else "–"} |')
+                f'{comp("part1")} | {comp("part2")} | {comp("total")} | '
+                f'**{scoring.fmt_pts(sp) if sp is not None else "–"}** | {"%.1f" % mem if mem is not None else "–"} | '
+                f'**{scoring.fmt_pts(mp) if mp is not None else "–"}** | '
+                f'**{scoring.fmt_pts(tot) if sp is not None or mp is not None else "–"}** |')
 extra_note = (f"\\* {', '.join(name[k] for k in extra)} {'is an' if len(extra) == 1 else 'are'} extra optimised "
               f"variant{'' if len(extra) == 1 else 's'}: shown on the charts and in the tables, but not scored "
               "and never coloured.\n\n") if extra else ""
 
+toolchains_extra = "".join(f", {t}" for t in (m.get("rustc"), m.get("python") and m["python"] + " (CPython)",
+                                                m.get("ghc") and "GHC " + m["ghc"]) if t)
+short = [f"{name[l]} {L[l]['inproc_iterations']}" for l in order
+         if L[l].get("inproc_iterations", r["inproc_iterations"]) < r["inproc_iterations"]]
+short_note = (f"\n  The Rust, Python and Haskell harnesses stop after 10 s of in-process work (at least 5 iterations); here: "
+              f"{', '.join(short)} iterations." if short else "")
 md = f"""<!-- BENCH:START -->
 ## Benchmarks
 
 Measured {r["date"]} on {m["cpu"]} ({m["cores"]} logical cores), {m["os"]}, kernel {m["kernel"]}.
-Toolchains: .NET {m["dotnet"]}, {m["gxx"]}, {m["go"]}.
+Toolchains: .NET {m["dotnet"]}, {m["gxx"]}, {m["go"]}{toolchains_extra}.
 C# is measured in two modes built from the same sources: **C# (AOT)** is a self-contained Native AOT executable
 (`PublishAot`), **C# (JIT)** is the ordinary framework-dependent Release build executed by the .NET runtime
 (tiered JIT, dynamic PGO and other defaults, no ReadyToRun).
@@ -134,16 +145,17 @@ C# is measured in two modes built from the same sources: **C# (AOT)** is a self-
 
 {chr(10).join(rows)}
 
-{extra_note}**Chart colours:** on every chart the best bar is 🟩 green and the worst 🟥 red (among the four scored
+{extra_note}**Chart colours:** on every chart the best bar is 🟩 green and the worst 🟥 red (among the seven scored
 implementations); everything else is blue. Lower is better everywhere.
 
 {chr(10).join("```mermaid" + chr(10) + c + "```" + chr(10) for c in charts.values())}
 ### Points
 
-Two separate categories, decided only among the four main implementations (C# AOT, C# JIT, C++, Go): **Speed**
-(in-process parse + part 1 + part 2, median) and **Memory** (peak RSS of the whole process). Best 🟩 +1, worst 🟥 −1,
-the rest 0; ties are judged on the displayed value (speed to 3 significant digits, memory to 0.1 MB) and tied
-winners/losers split the point. Cumulative standings: [leaderboard in the root README](../README.md#leaderboard).
+Two separate categories, decided only among the seven main implementations (C# AOT, C# JIT, C++, Go, Rust, Python,
+Haskell). **Speed** is weighted (in-process medians): best part 1 +0.25 / worst −0.25, best part 2 +0.25 / worst −0.25,
+best total parse + part 1 + part 2 +0.5 / worst −0.5. **Memory** (peak RSS of the whole process): best 🟩 +1,
+worst 🟥 −1. Everybody else gets 0; ties are judged on the displayed value (times to 3 significant digits, memory to
+0.1 MB) and tied winners/losers share the weight equally. The chart colours of the speed chart follow the total. Cumulative standings: [leaderboard in the root README](../README.md#leaderboard).
 
 {chr(10).join(prow)}
 

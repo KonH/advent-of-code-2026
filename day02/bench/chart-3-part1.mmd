@@ -2,7 +2,7 @@
 config:
   xyChart:
     showDataLabel: false
-    width: 680
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -10,8 +10,8 @@ config:
 ---
 xychart-beta
     title "Day 2: part 1, in-process median (µs)"
-    x-axis ["C# (AOT) 0.84", "C# (JIT) 1.4", "C++ 0.78", "Go 1.11"]
-    y-axis "time, µs" 0 --> 2
-    bar [0.84, -2, -2, 1.11]
-    bar [-2, -2, 0.78, -2]
-    bar [-2, 1.4, -2, -2]
+    x-axis ["C# (AOT) 0.98", "C# (JIT) 1.75", "C++ 1.12", "Go 1.24", "Rust 0.76", "Python 46.2", "Haskell 7"]
+    y-axis "time, µs" 0 --> 60
+    bar [0.98, 1.75, 1.12, 1.24, -60, -60, 7.0]
+    bar [-60, -60, -60, -60, 0.76, -60, -60]
+    bar [-60, -60, -60, -60, -60, 46.2, -60]

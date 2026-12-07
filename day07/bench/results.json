@@ -1,6 +1,6 @@
 {
   "day": 7,
-  "date": "2026-12-07T06:36:28+01:00",
+  "date": "2026-12-07T07:57:44+01:00",
   "inproc_iterations": 1000,
   "machine": {
     "cpu": "Intel(R) Xeon(R) Processor",
@@ -11,90 +11,163 @@
     "dotnet_jit_runtime": "Microsoft.NETCore.App 10.0.15 [/home/box/.dotnet/shared/Microsoft.NETCore.App]",
     "gxx": "g++ (Debian 14.2.0-19) 14.2.0",
     "go": "go version go1.27.3 linux/amd64",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "python": "Python 3.13.5",
+    "ghc": "9.10.3",
     "hyperfine": "hyperfine 1.19.0"
   },
   "languages": {
     "csharp": {
       "process_ms": {
-        "mean": 8.86461912222222,
-        "stddev": 0.8169471417494648,
-        "median": 8.738068000000002,
-        "min": 7.6778260000000005,
-        "max": 14.276182
+        "mean": 9.566487481250006,
+        "stddev": 1.0151633491517957,
+        "median": 9.316287500000001,
+        "min": 8.207819,
+        "max": 17.943713
       },
-      "process_runs": 360,
+      "process_runs": 320,
       "inproc_ns": {
-        "parse": 237106,
-        "part1": 55982,
-        "part2": 5817780
+        "parse": 231691,
+        "part1": 55222,
+        "part2": 5693860
       },
+      "inproc_iterations": 1000,
       "peak_rss_kb": {
-        "median_kb": 4996,
-        "min_kb": 4908,
-        "max_kb": 5144,
+        "median_kb": 5064,
+        "min_kb": 4960,
+        "max_kb": 5208,
         "runs": 21
       }
     },
     "csharp-jit": {
       "process_ms": {
-        "mean": 79.56319639473686,
-        "stddev": 8.814010250817233,
-        "median": 76.9415415,
-        "min": 72.490026,
-        "max": 108.62741700000001
+        "mean": 86.19535450000001,
+        "stddev": 7.419309659741861,
+        "median": 83.49396750000001,
+        "min": 78.876361,
+        "max": 108.385405
       },
-      "process_runs": 38,
+      "process_runs": 36,
       "inproc_ns": {
-        "parse": 228555,
-        "part1": 54606,
-        "part2": 4745237
+        "parse": 238665,
+        "part1": 57904,
+        "part2": 4931431
       },
+      "inproc_iterations": 1000,
       "peak_rss_kb": {
-        "median_kb": 38588,
-        "min_kb": 38280,
-        "max_kb": 38688,
+        "median_kb": 38484,
+        "min_kb": 38148,
+        "max_kb": 38632,
         "runs": 21
       }
     },
     "cpp": {
       "process_ms": {
-        "mean": 5.85860546511628,
-        "stddev": 0.5528514231395124,
-        "median": 5.704912,
-        "min": 5.104058000000001,
-        "max": 10.379867
+        "mean": 6.105509437500005,
+        "stddev": 0.941968083132647,
+        "median": 5.948662000000001,
+        "min": 5.287696,
+        "max": 23.926907
       },
-      "process_runs": 387,
+      "process_runs": 496,
       "inproc_ns": {
-        "parse": 216009,
-        "part1": 36449,
-        "part2": 4174372
+        "parse": 224360,
+        "part1": 38098,
+        "part2": 4379539
       },
+      "inproc_iterations": 1000,
       "peak_rss_kb": {
-        "median_kb": 4072,
-        "min_kb": 3992,
-        "max_kb": 4220,
+        "median_kb": 4060,
+        "min_kb": 4000,
+        "max_kb": 4140,
         "runs": 21
       }
     },
     "go": {
       "process_ms": {
-        "mean": 8.41211818575064,
-        "stddev": 0.8897524582260442,
-        "median": 8.161997000000001,
-        "min": 7.294872000000001,
-        "max": 13.077974000000001
+        "mean": 9.118466081081076,
+        "stddev": 1.5971357179009225,
+        "median": 8.522096,
+        "min": 7.272906000000001,
+        "max": 24.674591000000003
       },
-      "process_runs": 393,
+      "process_runs": 259,
       "inproc_ns": {
-        "parse": 223341,
-        "part1": 34596,
-        "part2": 5868571
+        "parse": 236690,
+        "part1": 37529,
+        "part2": 6085547
       },
+      "inproc_iterations": 1000,
       "peak_rss_kb": {
         "median_kb": 3028,
-        "min_kb": 3028,
+        "min_kb": 2900,
         "max_kb": 3156,
+        "runs": 21
+      }
+    },
+    "rust": {
+      "process_ms": {
+        "mean": 7.427582075528701,
+        "stddev": 1.0716834756384837,
+        "median": 6.900234000000001,
+        "min": 6.104500000000001,
+        "max": 12.834554
+      },
+      "process_runs": 331,
+      "inproc_ns": {
+        "parse": 264090,
+        "part1": 39103,
+        "part2": 5217289
+      },
+      "inproc_iterations": 1000,
+      "peak_rss_kb": {
+        "median_kb": 2564,
+        "min_kb": 2460,
+        "max_kb": 2676,
+        "runs": 21
+      }
+    },
+    "python": {
+      "process_ms": {
+        "mean": 66.9625495531915,
+        "stddev": 4.042270143424258,
+        "median": 65.45080899999999,
+        "min": 62.143729,
+        "max": 79.343944
+      },
+      "process_runs": 47,
+      "inproc_ns": {
+        "parse": 1269299,
+        "part1": 418135,
+        "part2": 31367302
+      },
+      "inproc_iterations": 288,
+      "peak_rss_kb": {
+        "median_kb": 13708,
+        "min_kb": 13568,
+        "max_kb": 13880,
+        "runs": 21
+      }
+    },
+    "haskell": {
+      "process_ms": {
+        "mean": 19.044152629411766,
+        "stddev": 1.9035753212218982,
+        "median": 18.5529315,
+        "min": 16.680400000000002,
+        "max": 28.323892000000004
+      },
+      "process_runs": 170,
+      "inproc_ns": {
+        "parse": 3422747,
+        "part1": 277676,
+        "part2": 9005052
+      },
+      "inproc_iterations": 754,
+      "peak_rss_kb": {
+        "median_kb": 10616,
+        "min_kb": 10428,
+        "max_kb": 10812,
         "runs": 21
       }
     }

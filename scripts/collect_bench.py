@@ -19,6 +19,9 @@ machine = {
     "dotnet_jit_runtime": sh("dotnet --list-runtimes | grep NETCore.App | tail -1"),
     "gxx": sh("g++ --version | head -1"),
     "go": sh("go version"),
+    "rustc": sh("rustc --version"),
+    "python": sh("python3 --version"),
+    "ghc": sh("ghc --numeric-version"),
     "hyperfine": sh("hyperfine --version"),
 }
 hf = json.load(open(os.path.join(out, "hyperfine.json")))
@@ -30,6 +33,7 @@ for lang in langs:
     line = open(os.path.join(out, f"inproc-{lang}.txt")).read()
     kv = dict(re.findall(r"(\w+)=(\d+)", line))
     langs[lang]["inproc_ns"] = {k: int(kv[f"{k}_ns"]) for k in ("parse", "part1", "part2")}
+    langs[lang]["inproc_iterations"] = int(kv["iters"])  # may be below the requested count (10 s budget)
 pm = os.path.join(out, "peakmem.json")
 if os.path.exists(pm):
     for lang, v in json.load(open(pm)).items():
