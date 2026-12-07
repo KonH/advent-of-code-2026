@@ -14,6 +14,7 @@ variant (for example `day01/go-fast`); build, test, run and bench scripts pick t
 | 4 | [Perilous Pier](https://adventofcode.com/2026/day/4) | ⭐⭐ | Go – 340.0 µs | C++ – 1.69 ms | [day04](day04/README.md) |
 | 5 | [Rhythmic Factory](https://adventofcode.com/2026/day/5) | ⭐⭐ | C++ – 574.0 µs | C++ – 1.75 ms | [day05](day05/README.md) |
 | 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | ⭐⭐ | C++ – 261.7 µs | C++ – 1.61 ms | [day06](day06/README.md) |
+| 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | ⭐⭐ | C++ – 4.43 ms | C++ – 5.86 ms | [day07](day07/README.md) |
 <!-- INDEX:END -->
 
 ## Leaderboard
@@ -27,10 +28,10 @@ by `scripts/leaderboard.py` (run by `scripts/update_index.py`).
 <!-- LEADERBOARD:START -->
 | # | Implementation | Speed | Memory | **Total** |
 |--:|---|--:|--:|--:|
-| 1 | Go 🟩 | −2.5 | +6 | **+3.5** |
-| 2 | C++ | +2.5 | 0 | **+2.5** |
+| 1 | C++ 🟩 | +3.5 | 0 | **+3.5** |
+| 2 | Go 🟩 | −3.5 | +7 | **+3.5** |
 | 3 | C# (AOT) | −1 | 0 | **−1** |
-| 4 | C# (JIT) 🟥 | +1 | −6 | **−5** |
+| 4 | C# (JIT) 🟥 | +1 | −7 | **−6** |
 
 Per day (each cell: speed points / memory points):
 
@@ -42,6 +43,7 @@ Per day (each cell: speed points / memory points):
 | [4. Perilous Pier](day04/README.md) | 0 / 0 | 0 / −1 | −1 / 0 | +1 / +1 |
 | [5. Rhythmic Factory](day05/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | −1 / +1 |
 | [6. Obscured Airfield](day06/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | −1 / +1 |
+| [7. Lava Flows](day07/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | −1 / +1 |
 <!-- LEADERBOARD:END -->
 
 Every `dayNN/README.md` contains the problem summary (in my own words), the approach, per-language implementation

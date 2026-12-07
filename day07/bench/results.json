@@ -1,0 +1,102 @@
+{
+  "day": 7,
+  "date": "2026-12-07T06:36:28+01:00",
+  "inproc_iterations": 1000,
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "cores": 8,
+    "kernel": "6.12.113+",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "dotnet": "10.0.404",
+    "dotnet_jit_runtime": "Microsoft.NETCore.App 10.0.15 [/home/box/.dotnet/shared/Microsoft.NETCore.App]",
+    "gxx": "g++ (Debian 14.2.0-19) 14.2.0",
+    "go": "go version go1.27.3 linux/amd64",
+    "hyperfine": "hyperfine 1.19.0"
+  },
+  "languages": {
+    "csharp": {
+      "process_ms": {
+        "mean": 8.86461912222222,
+        "stddev": 0.8169471417494648,
+        "median": 8.738068000000002,
+        "min": 7.6778260000000005,
+        "max": 14.276182
+      },
+      "process_runs": 360,
+      "inproc_ns": {
+        "parse": 237106,
+        "part1": 55982,
+        "part2": 5817780
+      },
+      "peak_rss_kb": {
+        "median_kb": 4996,
+        "min_kb": 4908,
+        "max_kb": 5144,
+        "runs": 21
+      }
+    },
+    "csharp-jit": {
+      "process_ms": {
+        "mean": 79.56319639473686,
+        "stddev": 8.814010250817233,
+        "median": 76.9415415,
+        "min": 72.490026,
+        "max": 108.62741700000001
+      },
+      "process_runs": 38,
+      "inproc_ns": {
+        "parse": 228555,
+        "part1": 54606,
+        "part2": 4745237
+      },
+      "peak_rss_kb": {
+        "median_kb": 38588,
+        "min_kb": 38280,
+        "max_kb": 38688,
+        "runs": 21
+      }
+    },
+    "cpp": {
+      "process_ms": {
+        "mean": 5.85860546511628,
+        "stddev": 0.5528514231395124,
+        "median": 5.704912,
+        "min": 5.104058000000001,
+        "max": 10.379867
+      },
+      "process_runs": 387,
+      "inproc_ns": {
+        "parse": 216009,
+        "part1": 36449,
+        "part2": 4174372
+      },
+      "peak_rss_kb": {
+        "median_kb": 4072,
+        "min_kb": 3992,
+        "max_kb": 4220,
+        "runs": 21
+      }
+    },
+    "go": {
+      "process_ms": {
+        "mean": 8.41211818575064,
+        "stddev": 0.8897524582260442,
+        "median": 8.161997000000001,
+        "min": 7.294872000000001,
+        "max": 13.077974000000001
+      },
+      "process_runs": 393,
+      "inproc_ns": {
+        "parse": 223341,
+        "part1": 34596,
+        "part2": 5868571
+      },
+      "peak_rss_kb": {
+        "median_kb": 3028,
+        "min_kb": 3028,
+        "max_kb": 3156,
+        "runs": 21
+      }
+    }
+  }
+}
