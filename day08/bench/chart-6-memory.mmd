@@ -1,0 +1,17 @@
+---
+config:
+  xyChart:
+    showDataLabel: false
+    width: 1050
+    height: 420
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#7ea7dc, #2ea44f, #d73a49"
+---
+xychart-beta
+    title "Day 8: memory (scored), peak RSS of process (MB)"
+    x-axis ["C# (AOT) 3.9", "C# (JIT) 26.5", "C++ 3.7", "Go 2.1", "Rust 2", "Python 12.2", "Haskell 4"]
+    y-axis "peak RSS, MB" 0 --> 40
+    bar [3.9, -40, 3.7, 2.1, -40, 12.2, 4.0]
+    bar [-40, -40, -40, -40, 2.0, -40, -40]
+    bar [-40, 26.5, -40, -40, -40, -40, -40]

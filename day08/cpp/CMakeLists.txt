@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.25)
+project(day08 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+# x86-64-v2 (SSE4.2, POPCNT) matches the default instruction set of .NET Native AOT; Go detects POPCNT at run time
+set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -march=x86-64-v2")
+add_executable(day08 main.cpp solution.cpp tests.cpp)
+target_compile_options(day08 PRIVATE -Wall -Wextra -Wpedantic)

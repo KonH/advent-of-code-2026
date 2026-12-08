@@ -16,6 +16,7 @@ variant (for example `day01/go-fast`); build, test, run and bench scripts pick t
 | 5 | [Rhythmic Factory](https://adventofcode.com/2026/day/5) | ⭐⭐ | C++ – 641.4 µs | Rust – 1.99 ms | [day05](day05/README.md) |
 | 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | ⭐⭐ | C++ – 280.2 µs | Rust – 1.23 ms | [day06](day06/README.md) |
 | 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | ⭐⭐ | C++ – 4.64 ms | C++ – 6.11 ms | [day07](day07/README.md) |
+| 8 | [Word Pass](https://adventofcode.com/2026/day/8) | ⭐⭐ | C++ – 1.2 µs | Rust – 0.63 ms | [day08](day08/README.md) |
 <!-- INDEX:END -->
 
 ## Leaderboard
@@ -35,13 +36,13 @@ by `scripts/leaderboard.py` (run by `scripts/update_index.py`).
 <!-- LEADERBOARD:START -->
 | # | Implementation | Speed | Memory | **Total** |
 |--:|---|--:|--:|--:|
-| 1 | Rust 🟩 | +1.25 | +5.5 | **+6.75** |
-| 2 | C++ | +3.5 | 0 | **+3.5** |
+| 1 | Rust 🟩 | +1.25 | +6.5 | **+7.75** |
+| 2 | C++ | +4.5 | 0 | **+4.5** |
 | 3 | Go | +0.75 | +1.5 | **+2.25** |
 | 4 | C# (AOT) | 0 | 0 | **0** |
 | 5 | Haskell | −3 | 0 | **−3** |
-| 6 | Python | −4 | 0 | **−4** |
-| 7 | C# (JIT) 🟥 | +1.5 | −7 | **−5.5** |
+| 6 | Python | −5 | 0 | **−5** |
+| 7 | C# (JIT) 🟥 | +1.5 | −8 | **−6.5** |
 
 Per day (each cell: speed points / memory points):
 
@@ -54,6 +55,7 @@ Per day (each cell: speed points / memory points):
 | [5. Rhythmic Factory](day05/README.md) | 0 / 0 | +0.25 / −1 | +0.75 / 0 | 0 / 0 | 0 / +1 | 0 / 0 | −1 / 0 |
 | [6. Obscured Airfield](day06/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | 0 / 0 | 0 / +1 | 0 / 0 | −1 / 0 |
 | [7. Lava Flows](day07/README.md) | 0 / 0 | 0 / −1 | +0.75 / 0 | +0.25 / 0 | 0 / +1 | −1 / 0 | 0 / 0 |
+| [8. Word Pass](day08/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | 0 / 0 | 0 / +1 | −1 / 0 | 0 / 0 |
 <!-- LEADERBOARD:END -->
 
 Every `dayNN/README.md` contains the problem summary (in my own words), the approach, per-language implementation
