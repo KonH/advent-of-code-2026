@@ -1,0 +1,20 @@
+---
+config:
+  xyChart:
+    showDataLabel: false
+    width: 1330
+    height: 420
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#7ea7dc59, #2ea44f59, #d73a4959, #7ea7dc, #2ea44f, #d73a49"
+---
+xychart-beta
+    title "Optimized day 2: memory (scored), peak RSS of process (MB)"
+    x-axis ["C# (AOT) 3.7 (+5%)", "C# (JIT) 26.1 (−4%)", "C++ 3.7 (+3%)", "Go 1.9 (−6%)", "Rust 2 (−3%)", "Python 8.2 (−4%)", "Haskell 3.9 (−9%)"]
+    y-axis "peak RSS, MB" 0 --> 40
+    bar [3.5, -40, 3.6, -40, 2.1, 8.6, 4.3]
+    bar [-40, -40, -40, 2.1, -40, -40, -40]
+    bar [-40, 27.0, -40, -40, -40, -40, -40]
+    bar [3.7, -40, 3.7, -40, 2.0, 8.2, 3.9]
+    bar [-40, -40, -40, 1.9, -40, -40, -40]
+    bar [-40, 26.1, -40, -40, -40, -40, -40]

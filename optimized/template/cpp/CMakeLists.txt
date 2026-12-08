@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.25)
+project(day__DD__ LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+# Optimized set: tuned for the benchmark machine (-march=native: AVX2 / AVX-512 / BMI2 / POPCNT), link-time
+# optimisation; PGO_FLAGS is filled in by scripts/build.sh when the directory contains a `pgo` marker file.
+set(PGO_FLAGS "" CACHE STRING "profile-guided optimisation flags (set by scripts/build.sh)")
+set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -march=native -flto=auto -fno-plt ${PGO_FLAGS}")
+set(CMAKE_EXE_LINKER_FLAGS_RELEASE "-flto=auto ${PGO_FLAGS}")
+add_executable(day__DD__ main.cpp solution.cpp tests.cpp)
+target_compile_options(day__DD__ PRIVATE -Wall -Wextra -Wpedantic)

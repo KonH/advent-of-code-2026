@@ -1,0 +1,3 @@
+# optimized set: code for the benchmark machine's CPU (AVX2, AVX-512, BMI2, POPCNT, ...)
+[build]
+rustflags = ["-C", "target-cpu=native"]

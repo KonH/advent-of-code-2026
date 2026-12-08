@@ -170,28 +170,6 @@
         "max_kb": 8848,
         "runs": 21
       }
-    },
-    "go-fast": {
-      "process_ms": {
-        "mean": 1.264359108001964,
-        "stddev": 0.21260637573178892,
-        "median": 1.2105380000000001,
-        "min": 0.893234,
-        "max": 2.4272709999999997
-      },
-      "process_runs": 2037,
-      "inproc_ns": {
-        "parse": 9913,
-        "part1": 7564,
-        "part2": 7535
-      },
-      "inproc_iterations": 1000,
-      "peak_rss_kb": {
-        "median_kb": 2140,
-        "min_kb": 1972,
-        "max_kb": 2268,
-        "runs": 21
-      }
     }
   }
 }

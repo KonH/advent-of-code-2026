@@ -1,0 +1,18 @@
+[package]
+name = "day08"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "day08"
+path = "src/main.rs"
+
+[dependencies]
+
+# optimized set: whole-program optimisation; target-cpu=native is set in .cargo/config.toml
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"

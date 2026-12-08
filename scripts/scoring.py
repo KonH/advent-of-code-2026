@@ -1,8 +1,8 @@
 """Scoring and chart highlighting shared by report.py and leaderboard.py.
 
-Two separate categories per day, decided only among the seven main implementations
-(MAIN = C# AOT, C# JIT, C++, Go, Rust, Python, Haskell); extra optimised variants such as day 1's "Go (fast)" are
-shown on the charts but never scored and never coloured.
+Two separate categories per day, decided among the seven implementations
+(MAIN = C# AOT, C# JIT, C++, Go, Rust, Python, Haskell). The baseline set (dayNN/) and the optimized set
+(optimized/dayNN/) are scored separately with the same rules.
 
   speed   weighted, up to +1 / -1 per day in total:
             part 1 in-process median            best +0.25, worst -0.25
@@ -107,8 +107,11 @@ def fmt_pts(x):
 
 
 def all_days(root):
-    """[(day number, results dict)] for every dayNN/bench/results.json, ascending."""
+    """[(day number, results dict)] for every <root>/dayNN/bench/results.json, ascending
+    (root = repository root for the baseline set, <repo>/optimized for the optimized set)."""
     out = []
+    if not os.path.isdir(root):
+        return out
     for name in sorted(os.listdir(root)):
         if name.startswith("day") and name[3:].isdigit():
             p = os.path.join(root, name, "bench", "results.json")

@@ -63,15 +63,12 @@ hash-table (or array) updates, which is why it runs in tens to hundreds of micro
 
 ## Implementation notes per language
 
-The idiomatic C#, C++ and Go solutions follow that outline. A fourth, performance-focused Go implementation lives in
-`go-fast/` and is included in the tests, the agreement check, the tables and the charts, but **not in the scoring**.
-
-| | C# (.NET 10) – AOT and JIT | C++23 | Go (idiomatic) | Go (fast) |
-|---|---|---|---|---|
-| Parse | `string.Split` + `int.Parse` via LINQ `Select` → `int[]` | hand-rolled scan with `std::from_chars` into `std::vector<int>` | `strings.Fields` + `strconv.Atoi` | byte-level scan of the input, accumulating each integer in place (no per-number strings) |
-| Counting | LINQ `CountBy` | `std::unordered_map<int,int>` | `map[int]int` | a dense `[]int` over `[min, max]` when the span is at most 1e6 (the real IDs are 3-digit); map fallback otherwise |
-| Ranking | `OrderBy`/`OrderByDescending` + `ThenBy`, `Take(3)`, `Aggregate` | `std::ranges::partial_sort` with `std::greater<>` / `std::less<>` | `slices.SortedFunc(maps.Keys(...))` with `cmp.Or(cmp.Compare…)` - the comparator looks up the map on every comparison | linear 3-slot selection over `(id, count)` pairs; no full sort, no map lookups in a comparator |
-| Tests | `--self-test` in both C# binaries | `--self-test` in the binary | `go test` (+ a `testing.B` benchmark) | `go test` (examples + a wide-ID fallback case) |
+| | C# (.NET 10) – AOT and JIT | C++23 | Go |
+|---|---|---|---|
+| Parse | `string.Split` + `int.Parse` via LINQ `Select` → `int[]` | hand-rolled scan with `std::from_chars` into `std::vector<int>` | `strings.Fields` + `strconv.Atoi` |
+| Counting | LINQ `CountBy` | `std::unordered_map<int,int>` | `map[int]int` |
+| Ranking | `OrderBy`/`OrderByDescending` + `ThenBy`, `Take(3)`, `Aggregate` | `std::ranges::partial_sort` with `std::greater<>` / `std::less<>` | `slices.SortedFunc(maps.Keys(...))` with `cmp.Or(cmp.Compare…)` - the comparator looks up the map on every comparison |
+| Tests | `--self-test` in both C# binaries | `--self-test` in the binary | `go test` (+ a `testing.B` benchmark) |
 
 **C# (AOT) vs C# (JIT)** use exactly the same sources. AOT is a self-contained Native AOT executable; JIT is the
 ordinary framework-dependent Release build whose methods are compiled at run time. Differences: C# is the most
@@ -80,17 +77,8 @@ string per number, and the idiomatic Go is explicit and uses the generic `slices
 choice is also why idiomatic Go is the slowest of the compiled implementations on this day: every comparison during the sort hashes into the
 count map.
 
-### Why the extra Go variant is faster
-
-The idiomatic Go solution is deliberately written in the same style as the other languages and is left unchanged.
-`go-fast` keeps the same answers and the same CLI but tightens the hot path:
-
-1. **Parsing** – walking the bytes and accumulating `v = v*10 + digit` avoids `strings.Fields` (which allocates a
-   slice of substrings) and `strconv.Atoi`. This is the same idea as the C++ `from_chars` scan.
-2. **Counting** – IDs are small non-negative integers, so a dense slice indexed by `id - min` turns each increment
-   into a plain array store. A map is used only when the span is large or an ID is negative, and even then the map
-   is spilled into a slice of pairs *before* ranking, so the comparator never does a hash lookup.
-3. **Ranking** – only three values are needed, so a single pass that inserts into a 3-slot list is enough.
+A separately optimised implementation of this day in every language (not part of this baseline) lives in
+[`optimized/day01`](../optimized/day01/README.md).
 
 ### Rust, Python and Haskell
 
@@ -118,12 +106,12 @@ parse time.
 | 1 | ✅ accepted |
 | 2 | ✅ accepted |
 
-All implementations (C# AOT, C# JIT, C++, Go, Go fast, Rust, Python, Haskell) produce identical answers on the real input (answers are not
+All implementations (C# AOT, C# JIT, C++, Go, Rust, Python, Haskell) produce identical answers on the real input (answers are not
 published because the input is private).
 
 **Benchmark summary** (details, charts and points below).
 
-* In-process total (parse + part 1 + part 2): Go (fast) 25 µs (unscored), C++ 50 µs, Rust 96 µs, C# (JIT) 101 µs,
+* In-process total (parse + part 1 + part 2): C++ 50 µs, Rust 96 µs, C# (JIT) 101 µs,
   C# (AOT) 142 µs, idiomatic Go 312 µs, Python 468 µs, **Haskell 1.83 ms**. Rust sorts plain `(id, count)` pairs and
   lands next to C#; Python's `Counter` and `sorted` run in C, so it is only 1.5× slower than idiomatic Go. Haskell
   spends 1.3 ms of its 1.8 ms in `read` over a `String` (a linked list of characters).
@@ -161,9 +149,6 @@ C# is measured in two modes built from the same sources: **C# (AOT)** is a self-
 | Rust | 13.55 | 41.29 | 41.25 | 96.09 | 0.86 ± 0.28 | 0.56 | 2.1 |
 | Python | 105.0 | 181.9 | 181.6 | 468.4 | 14.33 ± 5.81 | 11.94 | 9.6 |
 | Haskell | 1296.0 | 274.7 | 261.7 | 1832.5 | 5.94 ± 0.96 | 4.48 | 8.4 |
-| Go (fast)* | 9.91 | 7.56 | 7.54 | 25.01 | 1.26 ± 0.21 | 0.89 | 2.1 |
-
-\* Go (fast) is an extra optimised variant: shown on the charts and in the tables, but not scored and never coloured.
 
 **Chart colours:** on every chart the best bar is 🟩 green and the worst 🟥 red (among the seven scored
 implementations); everything else is blue. Lower is better everywhere.
@@ -173,7 +158,7 @@ implementations); everything else is blue. Lower is better everywhere.
 config:
   xyChart:
     showDataLabel: false
-    width: 1200
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -181,11 +166,11 @@ config:
 ---
 xychart-beta
     title "Day 1: speed (scored), parse+P1+P2 median (ms)"
-    x-axis ["C# (AOT) 0.14", "C# (JIT) 0.1", "C++ 0.049", "Go 0.31", "Rust 0.096", "Python 0.47", "Haskell 1.83", "Go (fast)* 0.025"]
+    x-axis ["C# (AOT) 0.14", "C# (JIT) 0.1", "C++ 0.049", "Go 0.31", "Rust 0.096", "Python 0.47", "Haskell 1.83"]
     y-axis "time, ms" 0 --> 3
-    bar [0.14, 0.1, -3, 0.31, 0.096, 0.47, -3, 0.025]
-    bar [-3, -3, 0.049, -3, -3, -3, -3, -3]
-    bar [-3, -3, -3, -3, -3, -3, 1.83, -3]
+    bar [0.14, 0.1, -3, 0.31, 0.096, 0.47, -3]
+    bar [-3, -3, 0.049, -3, -3, -3, -3]
+    bar [-3, -3, -3, -3, -3, -3, 1.83]
 ```
 
 ```mermaid
@@ -193,7 +178,7 @@ xychart-beta
 config:
   xyChart:
     showDataLabel: false
-    width: 1200
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -201,11 +186,11 @@ config:
 ---
 xychart-beta
     title "Day 1: parse, in-process median (ms)"
-    x-axis ["C# (AOT) 0.07", "C# (JIT) 0.051", "C++ 0.009", "Go 0.029", "Rust 0.014", "Python 0.1", "Haskell 1.3", "Go (fast)* 0.01"]
+    x-axis ["C# (AOT) 0.07", "C# (JIT) 0.051", "C++ 0.009", "Go 0.029", "Rust 0.014", "Python 0.1", "Haskell 1.3"]
     y-axis "time, ms" 0 --> 2
-    bar [0.07, 0.051, -2, 0.029, 0.014, 0.1, -2, 0.01]
-    bar [-2, -2, 0.009, -2, -2, -2, -2, -2]
-    bar [-2, -2, -2, -2, -2, -2, 1.3, -2]
+    bar [0.07, 0.051, -2, 0.029, 0.014, 0.1, -2]
+    bar [-2, -2, 0.009, -2, -2, -2, -2]
+    bar [-2, -2, -2, -2, -2, -2, 1.3]
 ```
 
 ```mermaid
@@ -213,7 +198,7 @@ xychart-beta
 config:
   xyChart:
     showDataLabel: false
-    width: 1200
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -221,11 +206,11 @@ config:
 ---
 xychart-beta
     title "Day 1: part 1, in-process median (µs)"
-    x-axis ["C# (AOT) 37.3", "C# (JIT) 27.1", "C++ 20.2", "Go 141.6", "Rust 41.3", "Python 181.9", "Haskell 274.7", "Go (fast)* 7.56"]
+    x-axis ["C# (AOT) 37.3", "C# (JIT) 27.1", "C++ 20.2", "Go 141.6", "Rust 41.3", "Python 181.9", "Haskell 274.7"]
     y-axis "time, µs" 0 --> 400
-    bar [37.3, 27.1, -400, 141.6, 41.3, 181.9, -400, 7.56]
-    bar [-400, -400, 20.2, -400, -400, -400, -400, -400]
-    bar [-400, -400, -400, -400, -400, -400, 274.7, -400]
+    bar [37.3, 27.1, -400, 141.6, 41.3, 181.9, -400]
+    bar [-400, -400, 20.2, -400, -400, -400, -400]
+    bar [-400, -400, -400, -400, -400, -400, 274.7]
 ```
 
 ```mermaid
@@ -233,7 +218,7 @@ xychart-beta
 config:
   xyChart:
     showDataLabel: false
-    width: 1200
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -241,11 +226,11 @@ config:
 ---
 xychart-beta
     title "Day 1: part 2, in-process median (µs)"
-    x-axis ["C# (AOT) 34", "C# (JIT) 22.5", "C++ 20.3", "Go 140.9", "Rust 41.3", "Python 181.6", "Haskell 261.7", "Go (fast)* 7.54"]
+    x-axis ["C# (AOT) 34", "C# (JIT) 22.5", "C++ 20.3", "Go 140.9", "Rust 41.3", "Python 181.6", "Haskell 261.7"]
     y-axis "time, µs" 0 --> 400
-    bar [34.0, 22.5, -400, 140.9, 41.3, 181.6, -400, 7.54]
-    bar [-400, -400, 20.3, -400, -400, -400, -400, -400]
-    bar [-400, -400, -400, -400, -400, -400, 261.7, -400]
+    bar [34.0, 22.5, -400, 140.9, 41.3, 181.6, -400]
+    bar [-400, -400, 20.3, -400, -400, -400, -400]
+    bar [-400, -400, -400, -400, -400, -400, 261.7]
 ```
 
 ```mermaid
@@ -253,7 +238,7 @@ xychart-beta
 config:
   xyChart:
     showDataLabel: false
-    width: 1200
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -261,11 +246,11 @@ config:
 ---
 xychart-beta
     title "Day 1: whole process, mean (ms)"
-    x-axis ["C# (AOT) 2.18", "C# (JIT) 40.2", "C++ 1.2", "Go 1.8", "Rust 0.86", "Python 14.3", "Haskell 5.94", "Go (fast)* 1.26"]
+    x-axis ["C# (AOT) 2.18", "C# (JIT) 40.2", "C++ 1.2", "Go 1.8", "Rust 0.86", "Python 14.3", "Haskell 5.94"]
     y-axis "time, ms" 0 --> 50
-    bar [2.18, -50, 1.2, 1.8, -50, 14.3, 5.94, 1.26]
-    bar [-50, -50, -50, -50, 0.86, -50, -50, -50]
-    bar [-50, 40.2, -50, -50, -50, -50, -50, -50]
+    bar [2.18, -50, 1.2, 1.8, -50, 14.3, 5.94]
+    bar [-50, -50, -50, -50, 0.86, -50, -50]
+    bar [-50, 40.2, -50, -50, -50, -50, -50]
 ```
 
 ```mermaid
@@ -273,7 +258,7 @@ xychart-beta
 config:
   xyChart:
     showDataLabel: false
-    width: 1200
+    width: 1050
     height: 420
   themeVariables:
     xyChart:
@@ -281,11 +266,11 @@ config:
 ---
 xychart-beta
     title "Day 1: memory (scored), peak RSS of process (MB)"
-    x-axis ["C# (AOT) 4.1", "C# (JIT) 27.9", "C++ 3.7", "Go 2.3", "Rust 2.1", "Python 9.6", "Haskell 8.4", "Go (fast)* 2.1"]
+    x-axis ["C# (AOT) 4.1", "C# (JIT) 27.9", "C++ 3.7", "Go 2.3", "Rust 2.1", "Python 9.6", "Haskell 8.4"]
     y-axis "peak RSS, MB" 0 --> 40
-    bar [4.1, -40, 3.7, 2.3, -40, 9.6, 8.4, 2.1]
-    bar [-40, -40, -40, -40, 2.1, -40, -40, -40]
-    bar [-40, 27.9, -40, -40, -40, -40, -40, -40]
+    bar [4.1, -40, 3.7, 2.3, -40, 9.6, 8.4]
+    bar [-40, -40, -40, -40, 2.1, -40, -40]
+    bar [-40, 27.9, -40, -40, -40, -40, -40]
 ```
 
 ### Points
@@ -305,8 +290,5 @@ worst 🟥 −1. Everybody else gets 0; ties are judged on the displayed value (
 | Rust | 96.09 | 0 | 0 | 0 | **0** | 2.1 | **+1** | **+1** |
 | Python | 468.4 | 0 | 0 | 0 | **0** | 9.6 | **0** | **0** |
 | Haskell | 1832.5 | −0.25 | −0.25 | −0.5 | **−1** | 8.4 | **0** | **−1** |
-| Go (fast)* | 25.01 | – | – | – | **–** | 2.1 | **–** | **–** |
-
-\* Go (fast) is an extra optimised variant: shown on the charts and in the tables, but not scored and never coloured.
 
 <!-- BENCH:END -->

@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Usage: scripts/render.sh <day> [out-dir]
-# Renders with mermaid-cli (mmdc) on a white background into $AOC_REPORTS_DIR (default /workspace/aoc-reports):
+# Usage: scripts/render.sh [--optimized] <day> [out-dir]
+# Renders with mermaid-cli (mmdc) on a white background into $AOC_REPORTS_DIR (default /workspace/aoc-reports);
+# for the optimized set the files are called optimized-dayNN-time.png / optimized-dayNN-mem.png (/ -algo.png if the
+# optimized README has a flowchart):
 #   dayNN-time.png  the time charts (all dayNN/bench/chart-*.mmd except memory: speed total, parse, part 1, part 2, whole process), 2 per row
 #   dayNN-mem.png   the peak-memory chart (chart-5-memory.mmd), if the day has memory data
 #   dayNN-algo.png  the algorithm flowchart: the first ```mermaid block of dayNN/README.md starting with "flowchart"
 source "$(dirname "$0")/common.sh"
-D=$(day_pad "$1"); B="$ROOT/day$D/bench"; T="$ROOT/.bin/day$D/png"
+D=$(day_pad "$1"); SRC="$(day_src "$1")"; B="$SRC/bench"; T="$(day_out "$1")/png"
+PREFIX=""; [[ $AOC_SET == optimized ]] && PREFIX="optimized-"
 DEST="${2:-${AOC_REPORTS_DIR:-/workspace/aoc-reports}}"; mkdir -p "$DEST" "$T"
 rm -f "$T"/*.png
 CFG="$ROOT/.bin/puppeteer.json"; echo '{"args":["--no-sandbox","--disable-setuid-sandbox"]}' > "$CFG"
@@ -13,13 +16,14 @@ mm() { mmdc -q -p "$CFG" -c "$ROOT/scripts/mermaid-config.json" -b white -s 2 -i
 # (mermaid prints harmless "<rect> negative height" errors for the clipped filler values of the highlight series)
 for f in "$B"/chart-*.mmd; do mm "$f" "$T/$(basename "${f%.mmd}").png" 2>&1 | grep -v 'negative value is not valid' || true; done
 # algorithm flowchart from the README (single source of truth)
-python3 - "$ROOT/day$D/README.md" "$T/algo.mmd" <<'PY'
+rm -f "$T/algo.mmd"
+python3 - "$SRC/README.md" "$T/algo.mmd" <<'PY'
 import re, sys
 m = re.search(r"```mermaid\n(flowchart.*?)```", open(sys.argv[1]).read(), re.S)
 if m: open(sys.argv[2], "w").write(m.group(1))
 PY
 [[ -f "$T/algo.mmd" ]] && mm "$T/algo.mmd" "$T/algo.png"
-python3 - "$DEST" "day$D" "$T" <<'PY'
+python3 - "$DEST" "${PREFIX}day$D" "$T" <<'PY'
 import glob, os, sys
 from PIL import Image
 dest, day, t = sys.argv[1:4]

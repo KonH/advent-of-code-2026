@@ -13,3 +13,5 @@ node_modules/
 __pycache__/
 **/target/
 *.hi
+# Go test binaries
+*.test

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Merge hyperfine + in-process timings into dayNN/bench/results.json. Usage: collect_bench.py <NN> <iters>"""
+"""Merge hyperfine + in-process timings into dayNN/bench/results.json. Usage: collect_bench.py [--optimized] <NN> <iters>"""
 import json, os, platform, re, subprocess, sys, datetime
-root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sets
+sets.init()
+root = sets.ROOT
 d, iters = sys.argv[1], int(sys.argv[2])
-out = os.path.join(root, ".bin", f"day{d}")
+out = sets.bin_dir(d)
 
 def sh(cmd):
     try: return subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout.strip()
@@ -38,8 +41,8 @@ pm = os.path.join(out, "peakmem.json")
 if os.path.exists(pm):
     for lang, v in json.load(open(pm)).items():
         if lang in langs: langs[lang]["peak_rss_kb"] = v
-res = {"day": int(d), "date": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+res = {"day": int(d), "set": sets.SET, "date": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
        "inproc_iterations": iters, "machine": machine, "languages": langs}
-path = os.path.join(root, f"day{d}", "bench", "results.json")
+path = sets.results_path(d)
 json.dump(res, open(path, "w"), indent=2); open(path, "a").write("\n")
 print("wrote", path)

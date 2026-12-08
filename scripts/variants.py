@@ -1,6 +1,6 @@
-"""Canonical order and display labels for language / extra-variant implementations."""
-ORDER = ["csharp", "csharp-jit", "cpp", "go", "rust", "python", "haskell", "go-fast"]
-LABELS = {"csharp": "C# (AOT)", "csharp-jit": "C# (JIT)", "cpp": "C++", "go": "Go", "rust": "Rust", "python": "Python", "haskell": "Haskell", "go-fast": "Go (fast)"}
+"""Canonical order and display labels of the implementations."""
+ORDER = ["csharp", "csharp-jit", "cpp", "go", "rust", "python", "haskell"]
+LABELS = {"csharp": "C# (AOT)", "csharp-jit": "C# (JIT)", "cpp": "C++", "go": "Go", "rust": "Rust", "python": "Python", "haskell": "Haskell"}
 
 
 def ordered(keys):

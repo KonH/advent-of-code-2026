@@ -39,7 +39,7 @@ accepted answer from the page and **do not submit again**.
 ## 2. Scaffold
 
 ```bash
-scripts/new-day.sh N        # copies template/ to dayNN/ with names substituted
+scripts/new-day.sh N        # copies template/ to dayNN/ and optimized/template/ to optimized/dayNN/ (names substituted)
 ```
 
 ## 3. Solve part 1 in all six languages (C# is then built as AOT and JIT)
@@ -66,15 +66,13 @@ directory of its own: `day_variants` lists it right after `csharp`, `build.sh` p
 `-p:PublishAot=false` into `.bin/dayNN/csharp-jit`, and `test.sh`, `run.sh`, `bench.sh`, `report.py` handle it like any
 other variant (so `run.sh` must print `AGREE` for AOT, JIT, C++, Go, Rust, Python and Haskell).
 
-An optional extra implementation may be added later (for example a performance-focused Go package in
-`dayNN/go-fast/`, same CLI as the idiomatic `dayNN/go/`). `day_variants` in `scripts/common.sh` lists
-`csharp`, `csharp-jit`, `cpp`, `go`, `rust`, `python`, `haskell`, then any `go-*` directory with a `go.mod`. `build.sh`, `test.sh`, `run.sh`,
-`bench.sh` and `report.py` include every listed variant automatically; `run.sh` still requires all of
-them to agree before an answer is considered ready to submit.
+`day_variants` in `scripts/common.sh` lists exactly `csharp`, `csharp-jit`, `cpp`, `go`, `rust`, `python`, `haskell`
+(there are no extra/unscored variants in the baseline set any more; performance work goes into the separate
+optimized set, section 5b). `run.sh` requires all of them to agree before an answer is considered ready to submit.
 
 ## 4. Submit part 1, then part 2
 
-Only when **all implementations agree** (C# AOT, C# JIT, C++, Go, Rust, Python, Haskell, extras) (`run.sh` prints `AGREE`):
+Only when **all implementations agree** (C# AOT, C# JIT, C++, Go, Rust, Python, Haskell) (`run.sh` prints `AGREE`):
 
 ```bash
 scripts/submit.sh N 1 <answer>     # prints CORRECT | WRONG | TOO_SOON <seconds> | ALREADY_DONE | UNKNOWN
@@ -90,7 +88,7 @@ scripts/submit.sh N 1 <answer>     # prints CORRECT | WRONG | TOO_SOON <seconds>
 ## 5. Benchmark and report
 
 ```bash
-scripts/build.sh N                      # fresh release builds (C# AOT/JIT, C++, Go, Rust, Python, Haskell, extras)
+scripts/build.sh N                      # fresh release builds (C# AOT/JIT, C++, Go, Rust, Python, Haskell)
 scripts/bench.sh N                      # hyperfine + in-process medians + peak memory -> dayNN/bench/results.json
 python3 scripts/report.py NN            # table + mermaid charts into dayNN/README.md, chart-*.mmd (time + memory)
 scripts/render.sh N                     # PNGs in /workspace/aoc-reports/ (outside the repo), see below
@@ -127,8 +125,7 @@ directly (bytecode precompiled with `compileall`); Haskell `ghc -O2 --make` with
   * Others 0. Ties are judged on the displayed value (times 3 significant digits, memory 0.1 MB) and tied winners/losers
     share the weight equally (two tied best totals get +0.25 each); if everyone ties in a component nobody scores in it
     (e.g. a day-12 stub part 2). The green/red colours of the speed-total chart follow the total; the part 1 / part 2
-    charts are coloured by their own times. Extra optimised variants (`go-fast`, other `go-*`) are
-  drawn on the charts and listed in the tables with a `*`, but are never scored or colored.
+    charts are coloured by their own times.
 * `report.py` writes the day's **Points** table into `dayNN/README.md` (columns: part 1 / part 2 / total speed points,
   speed sum, memory, day total); `update_index.py` (via `leaderboard.py`) regenerates the
   cumulative **Leaderboard** (per category, total, per-day breakdown; up to 3 decimals) in the root README from every `results.json`. Nothing is
@@ -142,6 +139,41 @@ directly (bytecode precompiled with `compileall`); Haskell `ghc -O2 --make` with
 * `dayNN-mem.png` – the separate peak-memory chart (MB) of the whole process for all variants.
 
 and `leaderboard.png` (cumulative standings, from `leaderboard.py --png`), attached to the chat report as well.
+
+## 5b. Optimized set (same day, same commit)
+
+After both parts are accepted and the baseline is benchmarked, solve the day **again** in `optimized/dayNN/`
+(created by `new-day.sh` from `optimized/template/`), all seven variants, with one goal: the lowest in-process time
+(parse + part 1 + part 2) on the benchmark machine. Rules and build flags: `optimized/README.md` (same answers, same
+tests, same protocol, no caching across iterations, parse starts from raw bytes, standard libraries only, generic
+inputs must still work through a validated fallback). Typical levers: a better algorithm first, then flat
+fixed-size data, SWAR / AVX-512 (`std::arch`, `Vector512`, `simd/archsimd` with `GOEXPERIMENT=simd` in `go/build.env`),
+branch-free inner loops; Python – push every per-element loop into C builtins (big integers, `bytes` methods, `map`,
+set algebra); Haskell – strict `ByteString`, unboxed `ST` arrays.
+
+```bash
+scripts/build.sh -O N && scripts/test.sh -O N
+scripts/run.sh -O N                     # must print AGREE *and* "(identical to the baseline answers)"
+scripts/bench.sh -O N                   # -> optimized/dayNN/bench/results.json (same protocol)
+python3 scripts/report.py -O NN         # bench block with ghost charts + "Optimized vs baseline" table
+scripts/render.sh -O N                  # optimized-dayNN-time.png, optimized-dayNN-mem.png in /workspace/aoc-reports/
+python3 scripts/update_index.py         # both leaderboards in the root README + optimized/README.md day index
+python3 scripts/leaderboard.py --optimized --png /workspace/aoc-reports/optimized-leaderboard.png
+```
+
+* **Ghost charts:** every optimized chart (speed total, parse, part 1, part 2, whole process, memory) first draws the
+  same language's *baseline* value as a translucent bar (the same colour with alpha `59` ≈ 35 %, 8-digit hex
+  `#RRGGBBAA` in `plotColorPalette`), then the solid optimized bar at the same x position; green/red follow the
+  optimized values; the x-axis label is `<lang> <optimized value> (<change vs baseline>)`, e.g. `Rust 0.069 (−99%)`.
+  Verified in mermaid-cli (SVG `fill` with alpha). If a renderer ever ignores the alpha, fall back to a lighter tint
+  of the colour (`GHOST_ALPHA` in `report.py`).
+* **Optimized points** use the same rules (`scoring.py`), decided only among the seven optimized variants; the
+  optimized leaderboard adds per language **Δ points vs baseline** (optimized minus baseline points over the same
+  days) and the **speed-up** (baseline / optimized scored time, geometric mean over the days).
+* **Document** `optimized/dayNN/README.md` (template in `optimized/template/README.md`, English): where the baseline
+  spends its time (numbers from `dayNN/bench/results.json`), the optimizations shared by all languages with measured
+  before → after, a per-language table, what did not work / limits, correctness tests. Never claim a technique that
+  is not in the code; quote only measured numbers.
 
 ## 6. Document
 
@@ -157,22 +189,23 @@ be understandable by someone who has not read the puzzle:
 * a **worked small example** (table or step list) that follows the algorithm by hand;
 * per-language implementation table and differences, including **C# (AOT) vs C# (JIT)**;
 * results table and benchmark summary (the generated `<!-- BENCH -->` block has time and memory tables, the highlighted charts
-  and the day's points table; mention extra variants as unscored). Do not publish answers.
+  and the day's points table). Do not publish answers.
 
 ## 7. Commit (exactly one commit per day)
 
 ```bash
-git add -A dayNN README.md                      # plus any shared script/template changes made that day
-git status --short                              # make sure no inputs/, .private/ or .bin/ files are staged
-git commit -m "Day N: <puzzle title> (C#, C++, Go, Rust, Python, Haskell)"
+git add -A dayNN optimized/dayNN optimized/README.md README.md   # plus any shared script/template changes made that day
+git status --short                              # no inputs/, .private/, .bin/, target/, bin/, obj/, *.test files staged
+git commit -m "Day N: <puzzle title> (C#, C++, Go, Rust, Python, Haskell) + optimized set"
 git push origin main
 ```
 
 ## 8. Chat report (Russian)
 
 The owner has not read the puzzle, so the report must explain it from scratch in plain, readable Russian
-(no dense jargon, no answers). Send it as one chat message with the four PNGs from `/workspace/aoc-reports/`
-(`dayNN-algo.png`, `dayNN-time.png`, `dayNN-mem.png`, `leaderboard.png`) and the commit URL. Template:
+(no dense jargon, no answers). Send it as one chat message with the PNGs from `/workspace/aoc-reports/`
+(`dayNN-algo.png`, `dayNN-time.png`, `dayNN-mem.png`, `leaderboard.png`, `optimized-dayNN-time.png`,
+`optimized-dayNN-mem.png`, `optimized-leaderboard.png`) and the commit URL. Template:
 
 ```
 **День N: <название>**
@@ -198,12 +231,19 @@ The owner has not read the puzzle, so the report must explain it from scratch in
 
 **Очки дня.** Две отдельные категории. Скорость — взвешенная: лучшее время части 1 +0.25 / худшее −0.25,
 лучшее время части 2 +0.25 / худшее −0.25, лучшее суммарное время (разбор + часть 1 + часть 2) +0.5 / худшее −0.5.
-Память — лучший +1 / худший −1 (пиковый RSS). При равенстве (по отображаемому значению) очки делятся поровну;
-дополнительные оптимизированные варианты вроде Go (fast) не участвуют. Таблица: вариант | ч.1 | ч.2 | сумма |
+Память — лучший +1 / худший −1 (пиковый RSS). При равенстве (по отображаемому значению) очки делятся поровну.
+Таблица: вариант | ч.1 | ч.2 | сумма |
 очки за скорость | очки за память | итого за день.
 
 **Сводная таблица очков (накопительно).** Из корневого README (блок Leaderboard): место, вариант, скорость, память,
 итого + разбивка по дням; картинка leaderboard.png.
+
+**Оптимизированный набор.** Что ускорено и почему быстрее (общая идея + по языкам, коротко). Таблица:
+вариант | базовая сумма, мкс | оптимизированная сумма, мкс | ускорение ×. Картинки optimized-dayNN-time.png и
+optimized-dayNN-mem.png: полупрозрачный «призрак» за каждым столбцом — базовый результат того же языка, в подписи
+значение и изменение в %. Очки дня оптимизированного набора (те же правила, отдельный зачёт) и сводная
+оптимизированная таблица: место, вариант, скорость, память, итого, Δ очков к базовому зачёту, ускорение (среднее
+геометрическое); картинка optimized-leaderboard.png. Что не получилось ускорить и почему.
 
 Коммит: <URL>
 ```
