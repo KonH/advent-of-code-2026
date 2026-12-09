@@ -1,0 +1,17 @@
+---
+config:
+  xyChart:
+    showDataLabel: false
+    width: 1050
+    height: 420
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#7ea7dc, #2ea44f, #d73a49"
+---
+xychart-beta
+    title "Day 9: parse, in-process median (ms)"
+    x-axis ["C# (AOT) 0.13", "C# (JIT) 0.11", "C++ 0.12", "Go 0.12", "Rust 0.082", "Python 1.86", "Haskell 1.64"]
+    y-axis "time, ms" 0 --> 3
+    bar [0.13, 0.11, 0.12, 0.12, -3, -3, 1.64]
+    bar [-3, -3, -3, -3, 0.082, -3, -3]
+    bar [-3, -3, -3, -3, -3, 1.86, -3]

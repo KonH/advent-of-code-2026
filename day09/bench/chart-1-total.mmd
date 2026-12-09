@@ -1,0 +1,17 @@
+---
+config:
+  xyChart:
+    showDataLabel: false
+    width: 1050
+    height: 420
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#7ea7dc, #2ea44f, #d73a49"
+---
+xychart-beta
+    title "Day 9: speed (scored), parse+P1+P2 median (ms)"
+    x-axis ["C# (AOT) 6.27", "C# (JIT) 6.38", "C++ 4.52", "Go 10", "Rust 4.66", "Python 1616.4", "Haskell 270.2"]
+    y-axis "time, ms" 0 --> 2000
+    bar [6.27, 6.38, -2000, 10.0, 4.66, -2000, 270.2]
+    bar [-2000, -2000, 4.52, -2000, -2000, -2000, -2000]
+    bar [-2000, -2000, -2000, -2000, -2000, 1616.4, -2000]

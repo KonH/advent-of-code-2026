@@ -18,6 +18,7 @@ run time (SIMD, SWAR, better algorithms, native CPU targets) – and compares ev
 | 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | ⭐⭐ | C++ – 280.2 µs | Rust – 1.23 ms | [day06](day06/README.md) |
 | 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | ⭐⭐ | C++ – 4.64 ms | C++ – 6.11 ms | [day07](day07/README.md) |
 | 8 | [Word Pass](https://adventofcode.com/2026/day/8) | ⭐⭐ | C++ – 1.2 µs | Rust – 0.63 ms | [day08](day08/README.md) |
+| 9 | [Peaceful Parlor](https://adventofcode.com/2026/day/9) | ⭐⭐ | C++ – 4.52 ms | Rust – 6.11 ms | [day09](day09/README.md) |
 <!-- INDEX:END -->
 
 ## Leaderboard
@@ -36,13 +37,13 @@ by `scripts/leaderboard.py` (run by `scripts/update_index.py`).
 <!-- LEADERBOARD:START -->
 | # | Implementation | Speed | Memory | **Total** |
 |--:|---|--:|--:|--:|
-| 1 | Rust 🟩 | +1.25 | +6.5 | **+7.75** |
-| 2 | C++ | +4.5 | 0 | **+4.5** |
+| 1 | Rust 🟩 | +1.5 | +7.5 | **+9** |
+| 2 | C++ | +5.25 | 0 | **+5.25** |
 | 3 | Go | +0.75 | +1.5 | **+2.25** |
 | 4 | C# (AOT) | 0 | 0 | **0** |
 | 5 | Haskell | −3 | 0 | **−3** |
-| 6 | Python | −5 | 0 | **−5** |
-| 7 | C# (JIT) 🟥 | +1.5 | −8 | **−6.5** |
+| 6 | Python | −6 | 0 | **−6** |
+| 7 | C# (JIT) 🟥 | +1.5 | −9 | **−7.5** |
 
 Per day (each cell: speed points / memory points):
 
@@ -56,6 +57,7 @@ Per day (each cell: speed points / memory points):
 | [6. Obscured Airfield](day06/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | 0 / 0 | 0 / +1 | 0 / 0 | −1 / 0 |
 | [7. Lava Flows](day07/README.md) | 0 / 0 | 0 / −1 | +0.75 / 0 | +0.25 / 0 | 0 / +1 | −1 / 0 | 0 / 0 |
 | [8. Word Pass](day08/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | 0 / 0 | 0 / +1 | −1 / 0 | 0 / 0 |
+| [9. Peaceful Parlor](day09/README.md) | 0 / 0 | 0 / −1 | +0.75 / 0 | 0 / 0 | +0.25 / +1 | −1 / 0 | 0 / 0 |
 <!-- LEADERBOARD:END -->
 
 ## Optimized leaderboard
@@ -70,13 +72,13 @@ each optimized bar) and explanations are in `optimized/dayNN/README.md`. Generat
 <!-- OPT-LEADERBOARD:START -->
 | # | Implementation | Speed | Memory | **Total** | Δ points vs baseline | Speed-up vs baseline (geo-mean) |
 |--:|---|--:|--:|--:|--:|--:|
-| 1 | Rust 🟩 | +3.75 | +3.5 | **+7.25** | −0.5 (baseline +7.75) | 19.7× |
-| 2 | Go | 0 | +4.5 | **+4.5** | +2.25 (baseline +2.25) | 12.1× |
-| 3 | C++ | +4 | 0 | **+4** | −0.5 (baseline +4.5) | 18.6× |
-| 4 | C# (AOT) | 0 | 0 | **0** | 0 (baseline 0) | 17.4× |
-| 5 | Haskell | −0.25 | 0 | **−0.25** | +2.75 (baseline −3) | 23.0× |
-| 6 | C# (JIT) 🟥 | +0.25 | −8 | **−7.75** | −1.25 (baseline −6.5) | 14.7× |
-| 7 | Python 🟥 | −7.75 | 0 | **−7.75** | −2.75 (baseline −5) | 5.4× |
+| 1 | Rust 🟩 | +3.75 | +4.5 | **+8.25** | −0.75 (baseline +9) | 19.7× |
+| 2 | C++ | +5 | 0 | **+5** | −0.25 (baseline +5.25) | 18.9× |
+| 3 | Go | 0 | +4.5 | **+4.5** | +2.25 (baseline +2.25) | 12.4× |
+| 4 | C# (AOT) | 0 | 0 | **0** | 0 (baseline 0) | 17.9× |
+| 5 | Haskell | −0.25 | 0 | **−0.25** | +2.75 (baseline −3) | 28.6× |
+| 6 | C# (JIT) 🟥 | +0.25 | −9 | **−8.75** | −1.25 (baseline −7.5) | 15.8× |
+| 7 | Python 🟥 | −8.75 | 0 | **−8.75** | −2.75 (baseline −6) | 7.8× |
 
 Per day (each cell: speed points / memory points):
 
@@ -90,6 +92,7 @@ Per day (each cell: speed points / memory points):
 | [6. Obscured Airfield](optimized/day06/README.md) | 0 / 0 | +0.25 / −1 | +0.25 / 0 | 0 / +0.5 | +0.5 / +0.5 | −1 / 0 | 0 / 0 |
 | [7. Lava Flows](optimized/day07/README.md) | 0 / 0 | 0 / −1 | 0 / 0 | 0 / 0 | +1 / +1 | −1 / 0 | 0 / 0 |
 | [8. Word Pass](optimized/day08/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | 0 / +1 | 0 / 0 | −1 / 0 | 0 / 0 |
+| [9. Peaceful Parlor](optimized/day09/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | 0 / 0 | 0 / +1 | −1 / 0 | 0 / 0 |
 
 Speed-up of the scored in-process time (parse + part 1 + part 2) vs the same language's baseline:
 
@@ -103,7 +106,8 @@ Speed-up of the scored in-process time (parse + part 1 + part 2) vs the same lan
 | [6. Obscured Airfield](optimized/day06/README.md) | 9.0× | 8.5× | 12.2× | 8.3× | 14.8× | 3.5× | 106× |
 | [7. Lava Flows](optimized/day07/README.md) | 41.5× | 39.8× | 40.6× | 50.3× | 79.5× | 11.1× | 10.0× |
 | [8. Word Pass](optimized/day08/README.md) | 4.6× | 4.5× | 3.9× | 3.2× | 4.2× | 7.4× | 8.7× |
-| **geo-mean** | **17.4×** | **14.7×** | **18.6×** | **12.1×** | **19.7×** | **5.4×** | **23.0×** |
+| [9. Peaceful Parlor](optimized/day09/README.md) | 23.2× | 28.0× | 21.9× | 14.7× | 19.5× | 149× | 163× |
+| **geo-mean** | **17.9×** | **15.8×** | **18.9×** | **12.4×** | **19.7×** | **7.8×** | **28.6×** |
 <!-- OPT-LEADERBOARD:END -->
 
 Every `dayNN/README.md` contains the problem summary (in my own words), the approach, per-language implementation
