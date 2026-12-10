@@ -1,0 +1,17 @@
+---
+config:
+  xyChart:
+    showDataLabel: false
+    width: 1050
+    height: 420
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#7ea7dc, #2ea44f, #d73a49"
+---
+xychart-beta
+    title "Day 10: part 2, in-process median (ms)"
+    x-axis ["C# (AOT) 68", "C# (JIT) 68.5", "C++ 51", "Go 77.8", "Rust 45.8", "Python 912.8", "Haskell 320.4"]
+    y-axis "time, ms" 0 --> 2000
+    bar [68.0, 68.5, 51.0, 77.8, -2000, -2000, 320.4]
+    bar [-2000, -2000, -2000, -2000, 45.8, -2000, -2000]
+    bar [-2000, -2000, -2000, -2000, -2000, 912.8, -2000]
