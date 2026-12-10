@@ -98,4 +98,5 @@ python3 scripts/leaderboard.py --optimized --png optimized-leaderboard.png
 | 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | Rust – 69.4 µs | C# (AOT) 41.5×, C# (JIT) 39.8×, C++ 40.6×, Go 50.3×, Rust 79.5×, Python 11.1×, Haskell 10.0× | [optimized/day07](day07/README.md) |
 | 8 | [Word Pass](https://adventofcode.com/2026/day/8) | C++ – 0.31 µs | C# (AOT) 4.6×, C# (JIT) 4.5×, C++ 3.9×, Go 3.2×, Rust 4.2×, Python 7.4×, Haskell 8.7× | [optimized/day08](day08/README.md) |
 | 9 | [Peaceful Parlor](https://adventofcode.com/2026/day/9) | C++ – 206.7 µs | C# (AOT) 23.2×, C# (JIT) 28.0×, C++ 21.9×, Go 14.7×, Rust 19.5×, Python 148.9×, Haskell 163.0× | [optimized/day09](day09/README.md) |
+| 10 | [Icy Expanse](https://adventofcode.com/2026/day/10) | C++ – 1.28 ms | C# (AOT) 30.8×, C# (JIT) 30.0×, C++ 40.0×, Go 32.6×, Rust 32.9×, Python 17.3×, Haskell 11.5× | [optimized/day10](day10/README.md) |
 <!-- OPT-DAYS:END -->
