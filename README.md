@@ -78,13 +78,13 @@ each optimized bar) and explanations are in `optimized/dayNN/README.md`. Generat
 <!-- OPT-LEADERBOARD:START -->
 | # | Implementation | Speed | Memory | **Total** | Δ points vs baseline | Speed-up vs baseline (geo-mean) |
 |--:|---|--:|--:|--:|--:|--:|
-| 1 | Rust 🟩 | +4 | +6.5 | **+10.5** | −2.25 (baseline +12.75) | 20.5× |
-| 2 | C++ | +6.5 | 0 | **+6.5** | +1.25 (baseline +5.25) | 20.9× |
-| 3 | Go | 0 | +4.5 | **+4.5** | +2.25 (baseline +2.25) | 14.8× |
-| 4 | C# (AOT) | 0 | 0 | **0** | 0 (baseline 0) | 19.6× |
-| 5 | Haskell | −0.25 | 0 | **−0.25** | +3.75 (baseline −4) | 28.1× |
-| 6 | Python | −10.5 | 0 | **−10.5** | −2.25 (baseline −8.25) | 8.9× |
-| 7 | C# (JIT) 🟥 | +0.25 | −11 | **−10.75** | −2.75 (baseline −8) | 17.7× |
+| 1 | Rust 🟩 | +4 | +6.5 | **+10.5** | −4 (baseline +14.5) | 20.3× |
+| 2 | C++ | +7.5 | 0 | **+7.5** | +2.25 (baseline +5.25) | 21.9× |
+| 3 | Go | 0 | +5.5 | **+5.5** | +3 (baseline +2.5) | 16.2× |
+| 4 | C# (AOT) | 0 | 0 | **0** | 0 (baseline 0) | 21.2× |
+| 5 | Haskell | −0.25 | 0 | **−0.25** | +3.75 (baseline −4) | 31.5× |
+| 6 | C# (JIT) | +0.25 | −11 | **−10.75** | −2.75 (baseline −8) | 18.3× |
+| 7 | Python 🟥 | −11.5 | −1 | **−12.5** | −2.25 (baseline −10.25) | 8.7× |
 
 Per day (each cell: speed points / memory points):
 
@@ -100,6 +100,7 @@ Per day (each cell: speed points / memory points):
 | [8. Word Pass](optimized/day08/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | 0 / +1 | 0 / 0 | −1 / 0 | 0 / 0 |
 | [9. Peaceful Parlor](optimized/day09/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | 0 / 0 | 0 / +1 | −1 / 0 | 0 / 0 |
 | [10. Icy Expanse](optimized/day10/README.md) | 0 / 0 | 0 / −1 | +0.75 / 0 | 0 / 0 | +0.25 / +1 | −1 / 0 | 0 / 0 |
+| [11. Sprawling Warehouse](optimized/day11/README.md) | 0 / 0 | 0 / 0 | +1 / 0 | 0 / +1 | 0 / 0 | −1 / −1 | 0 / 0 |
 | [12. Unfathomable Workshop](optimized/day12/README.md) | 0 / 0 | 0 / −1 | +0.75 / 0 | 0 / 0 | 0 / +1 | −0.75 / 0 | 0 / 0 |
 
 Speed-up of the scored in-process time (parse + part 1 + part 2) vs the same language's baseline:
@@ -116,8 +117,9 @@ Speed-up of the scored in-process time (parse + part 1 + part 2) vs the same lan
 | [8. Word Pass](optimized/day08/README.md) | 4.6× | 4.5× | 3.9× | 3.2× | 4.2× | 7.4× | 8.7× |
 | [9. Peaceful Parlor](optimized/day09/README.md) | 23.2× | 28.0× | 21.9× | 14.7× | 19.5× | 149× | 163× |
 | [10. Icy Expanse](optimized/day10/README.md) | 30.8× | 30.0× | 40.0× | 32.6× | 32.9× | 17.3× | 11.5× |
+| [11. Sprawling Warehouse](optimized/day11/README.md) | 49.0× | 26.9× | 36.4× | 42.3× | 18.1× | 6.5× | 108× |
 | [12. Unfathomable Workshop](optimized/day12/README.md) | 28.5× | 27.7× | 26.8× | 33.8× | 18.1× | 14.8× | 58.5× |
-| **geo-mean** | **19.6×** | **17.7×** | **20.9×** | **14.8×** | **20.5×** | **8.9×** | **28.1×** |
+| **geo-mean** | **21.2×** | **18.3×** | **21.9×** | **16.2×** | **20.3×** | **8.7×** | **31.5×** |
 <!-- OPT-LEADERBOARD:END -->
 
 Every `dayNN/README.md` contains the problem summary (in my own words), the approach, per-language implementation
