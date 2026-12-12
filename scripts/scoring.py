@@ -13,8 +13,15 @@ Two separate categories per day, decided among the seven implementations
 Ties are decided on the value as displayed (times: 3 significant digits of the µs value; memory: 0.1 MB); tied
 winners (or tied losers) share the weight equally (two tied best totals get +0.25 each). If every competitor ties in a
 component, nobody scores in it (e.g. a day without part 2).
+
+Days without a real part 2 (NO_PART2_DAYS, e.g. day 12, where part 2 is a stub returning 0): the part 2 speed
+component awards no points, because its timings only measure the call overhead of the stub - even though the stub
+timings differ between languages on the displayed value. Part 1 and total are scored as usual.
 """
 import json, math, os
+
+# days whose part 2 is a stub / absent: no part 2 speed points (baseline and optimized sets alike)
+NO_PART2_DAYS = frozenset({12})
 
 MAIN = ["csharp", "csharp-jit", "cpp", "go", "rust", "python", "haskell"]
 CATEGORIES = ("speed", "memory")
@@ -81,7 +88,15 @@ def speed_breakdown(results):
     """{component: {variant: points}} for the speed components (part1, part2, total)."""
     L = results["languages"]
     present = [k for k in MAIN if k in L]
-    return {key: _award("speed", {k: fn(L[k]) for k in present}, w) for key, w, fn in SPEED_PARTS}
+    out = {key: _award("speed", {k: fn(L[k]) for k in present}, w) for key, w, fn in SPEED_PARTS}
+    if not has_part2(results):
+        out["part2"] = {k: 0.0 for k in out["part2"]}
+    return out
+
+
+def has_part2(results):
+    """False for a day in NO_PART2_DAYS (part 2 stub / absent)."""
+    return int(results.get("day", 0)) not in NO_PART2_DAYS
 
 
 def day_points(results):

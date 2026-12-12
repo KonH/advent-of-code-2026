@@ -124,7 +124,9 @@ directly (bytecode precompiled with `compileall`); Haskell `ghc -O2 --make` with
   * **Memory:** peak RSS of the whole process, best +1 / worst −1.
   * Others 0. Ties are judged on the displayed value (times 3 significant digits, memory 0.1 MB) and tied winners/losers
     share the weight equally (two tied best totals get +0.25 each); if everyone ties in a component nobody scores in it
-    (e.g. a day-12 stub part 2). The green/red colours of the speed-total chart follow the total; the part 1 / part 2
+    (e.g. a day-12 stub part 2). A day whose part 2 is a stub or absent is listed in `NO_PART2_DAYS` in
+    `scoring.py` (day 12): its part 2 speed component awards no points in either set, even if the stub timings
+    differ on the displayed value (they only measure call overhead). The green/red colours of the speed-total chart follow the total; the part 1 / part 2
     charts are coloured by their own times.
 * `report.py` writes the day's **Points** table into `dayNN/README.md` (columns: part 1 / part 2 / total speed points,
   speed sum, memory, day total); `update_index.py` (via `leaderboard.py`) regenerates the

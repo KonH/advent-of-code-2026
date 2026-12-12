@@ -172,7 +172,7 @@ All implementations (C# AOT, C# JIT, C++, Go, Rust, Python, Haskell) produce ide
 
 Benchmark summary: Rust is the fastest overall (≈ 36.3 ms in process) and the leanest (2.3 MB); Python is the slowest
 (≈ 591 ms) and Haskell uses the most memory (63.8 MB). Part 2 is a stub, so its "times" (0.05–1.5 µs) only measure
-the call overhead – the part 2 points below come from that. The in-process medians use 1000 iterations except Rust
+the call overhead – so the part 2 speed component awards no points (see `NO_PART2_DAYS` in `scripts/scoring.py`). The in-process medians use 1000 iterations except Rust
 (272), Python (17) and Haskell (40), whose harnesses stop after 10 s. Points (generated below): Speed is weighted –
 part 1 best +0.25 / worst −0.25, part 2 best +0.25 / worst −0.25, total parse + part 1 + part 2 best +0.5 / worst
 −0.5; Memory (peak RSS) best +1 / worst −1; ties on the displayed value share the points.
@@ -336,16 +336,16 @@ Two separate categories, decided only among the seven main implementations (C# A
 Haskell). **Speed** is weighted (in-process medians): best part 1 +0.25 / worst −0.25, best part 2 +0.25 / worst −0.25,
 best total parse + part 1 + part 2 +0.5 / worst −0.5. **Memory** (peak RSS of the whole process): best 🟩 +1,
 worst 🟥 −1. Everybody else gets 0; ties are judged on the displayed value (times to 3 significant digits, memory to
-0.1 MB) and tied winners/losers share the weight equally. The chart colours of the speed chart follow the total. Cumulative standings: [leaderboard in the root README](../README.md#leaderboard).
+0.1 MB) and tied winners/losers share the weight equally. This day has no real part 2 (stub), so the part 2 speed component awards no points. The chart colours of the speed chart follow the total. Cumulative standings: [leaderboard in the root README](../README.md#leaderboard).
 
 | Implementation | Total (parse+P1+P2), µs | Part 1 pts (±0.25) | Part 2 pts (±0.25) | Total pts (±0.5) | **Speed pts** | Peak RSS, MB | **Memory pts** (±1) | **Day total** |
 |---|---:|:---:|:---:|:---:|:---:|---:|:---:|:---:|
-| C# (AOT) | 54381.4 | 0 | +0.25 | 0 | **+0.25** | 9.3 | **0** | **+0.25** |
+| C# (AOT) | 54381.4 | 0 | 0 | 0 | **0** | 9.3 | **0** | **0** |
 | C# (JIT) | 52329.0 | 0 | 0 | 0 | **0** | 37.2 | **0** | **0** |
 | C++ | 43159.0 | 0 | 0 | 0 | **0** | 3.7 | **0** | **0** |
 | Go | 73173.1 | 0 | 0 | 0 | **0** | 7.3 | **0** | **0** |
 | Rust | 36315.8 | +0.25 | 0 | +0.5 | **+0.75** | 2.3 | **+1** | **+1.75** |
-| Python | 591385.2 | −0.25 | −0.25 | −0.5 | **−1** | 12.2 | **0** | **−1** |
+| Python | 591385.2 | −0.25 | 0 | −0.5 | **−0.75** | 12.2 | **0** | **−0.75** |
 | Haskell | 250498.5 | 0 | 0 | 0 | **0** | 63.8 | **−1** | **−1** |
 
 <!-- BENCH:END -->

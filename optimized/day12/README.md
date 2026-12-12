@@ -131,12 +131,12 @@ Speed-up = baseline time / optimized time of the same language (same machine, sa
 
 | Implementation | Baseline total, µs | Optimized total, µs | Speed-up | Parse | Part 1 | Part 2 | Peak RSS, MB (baseline → optimized) | Day points (baseline → optimized) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| C# (AOT) | 54381.4 | 1908.7 | **28.5×** (−96%) | 2.8× | 28.9× | 1.1× | 9.3 → 4.3 | +0.25 → 0 |
+| C# (AOT) | 54381.4 | 1908.7 | **28.5×** (−96%) | 2.8× | 28.9× | 1.1× | 9.3 → 4.3 | 0 → 0 |
 | C# (JIT) | 52329.0 | 1889.0 | **27.7×** (−96%) | 2.2× | 28.2× | 2.0× | 37.2 → 31.6 | 0 → −1 |
-| C++ | 43159.0 | 1607.4 | **26.8×** (−96%) | 2.3× | 27.4× | 1.2× | 3.7 → 4.4 | 0 → +1 |
+| C++ | 43159.0 | 1607.4 | **26.8×** (−96%) | 2.3× | 27.4× | 1.2× | 3.7 → 4.4 | 0 → +0.75 |
 | Go | 73173.1 | 2167.7 | **33.8×** (−97%) | 1.2× | 34.5× | 1.0× | 7.3 → 3.8 | 0 → 0 |
 | Rust | 36315.8 | 2008.3 | **18.1×** (−94%) | 2.1× | 18.4× | 1.5× | 2.3 → 2.8 | +1.75 → +1 |
-| Python | 591385.2 | 40072.9 | **14.8×** (−93%) | 1.4× | 14.8× | 1.7× | 12.2 → 13.2 | −1 → −1 |
+| Python | 591385.2 | 40072.9 | **14.8×** (−93%) | 1.4× | 14.8× | 1.7× | 12.2 → 13.2 | −0.75 → −0.75 |
 | Haskell | 250498.5 | 4279.1 | **58.5×** (−98%) | 6.3× | 62.0× | 1.7× | 63.8 → 9.9 | −1 → 0 |
 
 **Chart colours:** on every chart the best bar is 🟩 green and the worst 🟥 red (among the seven scored
@@ -287,16 +287,16 @@ Two separate categories, decided only among the seven main implementations (C# A
 Haskell). **Speed** is weighted (in-process medians): best part 1 +0.25 / worst −0.25, best part 2 +0.25 / worst −0.25,
 best total parse + part 1 + part 2 +0.5 / worst −0.5. **Memory** (peak RSS of the whole process): best 🟩 +1,
 worst 🟥 −1. Everybody else gets 0; ties are judged on the displayed value (times to 3 significant digits, memory to
-0.1 MB) and tied winners/losers share the weight equally. The chart colours of the speed chart follow the total. Cumulative standings: [optimized leaderboard in the root README](../../README.md#optimized-leaderboard).
+0.1 MB) and tied winners/losers share the weight equally. This day has no real part 2 (stub), so the part 2 speed component awards no points. The chart colours of the speed chart follow the total. Cumulative standings: [optimized leaderboard in the root README](../../README.md#optimized-leaderboard).
 
 | Implementation | Total (parse+P1+P2), µs | Part 1 pts (±0.25) | Part 2 pts (±0.25) | Total pts (±0.5) | **Speed pts** | Peak RSS, MB | **Memory pts** (±1) | **Day total** |
 |---|---:|:---:|:---:|:---:|:---:|---:|:---:|:---:|
 | C# (AOT) | 1908.7 | 0 | 0 | 0 | **0** | 4.3 | **0** | **0** |
 | C# (JIT) | 1889.0 | 0 | 0 | 0 | **0** | 31.6 | **−1** | **−1** |
-| C++ | 1607.4 | +0.25 | +0.25 | +0.5 | **+1** | 4.4 | **0** | **+1** |
+| C++ | 1607.4 | +0.25 | 0 | +0.5 | **+0.75** | 4.4 | **0** | **+0.75** |
 | Go | 2167.7 | 0 | 0 | 0 | **0** | 3.8 | **0** | **0** |
 | Rust | 2008.3 | 0 | 0 | 0 | **0** | 2.8 | **+1** | **+1** |
-| Python | 40072.9 | −0.25 | −0.25 | −0.5 | **−1** | 13.2 | **0** | **−1** |
+| Python | 40072.9 | −0.25 | 0 | −0.5 | **−0.75** | 13.2 | **0** | **−0.75** |
 | Haskell | 4279.1 | 0 | 0 | 0 | **0** | 9.9 | **0** | **0** |
 
 <!-- BENCH:END -->

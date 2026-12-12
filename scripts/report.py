@@ -154,7 +154,7 @@ for l in order:
 # optimized set: comparison with the baseline (speed-up of the scored total and of each phase, points delta)
 cmp_md = ""
 if B:
-    bpts = scoring.day_points({"languages": B})
+    bpts = scoring.day_points({"day": r.get("day", int(d)), "languages": B})
     crow = ["| Implementation | Baseline total, µs | Optimized total, µs | Speed-up | Parse | Part 1 | Part 2 | "
             "Peak RSS, MB (baseline → optimized) | Day points (baseline → optimized) |",
             "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
@@ -180,6 +180,8 @@ short_note = (f"\n  The Rust, Python and Haskell harnesses stop after 10 s of in
 ghost_note = ("\n**Ghosts:** the translucent bar behind each solid bar is the same language's *baseline* result "
               "(idiomatic set, [`day" + d + "`](../../day" + d + "/README.md)); the label shows the optimized value and "
               "its change vs the baseline." if B else "")
+no_p2_note = ("" if scoring.has_part2(r) else
+              " This day has no real part 2 (stub), so the part 2 speed component awards no points.")
 standings = ("[optimized leaderboard in the root README](../../README.md#optimized-leaderboard)" if OPT
              else "[leaderboard in the root README](../README.md#leaderboard)")
 opt_flags = ("\nThis is the **optimized set**: build flags and per-language techniques are listed in "
@@ -216,7 +218,7 @@ Two separate categories, decided only among the seven main implementations (C# A
 Haskell). **Speed** is weighted (in-process medians): best part 1 +0.25 / worst −0.25, best part 2 +0.25 / worst −0.25,
 best total parse + part 1 + part 2 +0.5 / worst −0.5. **Memory** (peak RSS of the whole process): best 🟩 +1,
 worst 🟥 −1. Everybody else gets 0; ties are judged on the displayed value (times to 3 significant digits, memory to
-0.1 MB) and tied winners/losers share the weight equally. The chart colours of the speed chart follow the total. Cumulative standings: {standings}.
+0.1 MB) and tied winners/losers share the weight equally.{no_p2_note} The chart colours of the speed chart follow the total. Cumulative standings: {standings}.
 
 {chr(10).join(prow)}
 

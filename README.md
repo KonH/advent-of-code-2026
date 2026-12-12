@@ -43,10 +43,10 @@ by `scripts/leaderboard.py` (run by `scripts/update_index.py`).
 | 1 | Rust 🟩 | +4 | +10.5 | **+14.5** |
 | 2 | C++ | +5.25 | 0 | **+5.25** |
 | 3 | Go | +1 | +1.5 | **+2.5** |
-| 4 | C# (AOT) | +0.25 | 0 | **+0.25** |
+| 4 | C# (AOT) | 0 | 0 | **0** |
 | 5 | Haskell | −3 | −1 | **−4** |
 | 6 | C# (JIT) | +1.5 | −9.5 | **−8** |
-| 7 | Python 🟥 | −9 | −1.5 | **−10.5** |
+| 7 | Python 🟥 | −8.75 | −1.5 | **−10.25** |
 
 Per day (each cell: speed points / memory points):
 
@@ -63,7 +63,7 @@ Per day (each cell: speed points / memory points):
 | [9. Peaceful Parlor](day09/README.md) | 0 / 0 | 0 / −1 | +0.75 / 0 | 0 / 0 | +0.25 / +1 | −1 / 0 | 0 / 0 |
 | [10. Icy Expanse](day10/README.md) | 0 / 0 | 0 / −0.5 | 0 / 0 | 0 / 0 | +1 / +1 | −1 / −0.5 | 0 / 0 |
 | [11. Sprawling Warehouse](day11/README.md) | 0 / 0 | 0 / 0 | 0 / 0 | +0.25 / 0 | +0.75 / +1 | −1 / −1 | 0 / 0 |
-| [12. Unfathomable Workshop](day12/README.md) | +0.25 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | +0.75 / +1 | −1 / 0 | 0 / −1 |
+| [12. Unfathomable Workshop](day12/README.md) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | +0.75 / +1 | −0.75 / 0 | 0 / −1 |
 <!-- LEADERBOARD:END -->
 
 ## Optimized leaderboard
@@ -79,12 +79,12 @@ each optimized bar) and explanations are in `optimized/dayNN/README.md`. Generat
 | # | Implementation | Speed | Memory | **Total** | Δ points vs baseline | Speed-up vs baseline (geo-mean) |
 |--:|---|--:|--:|--:|--:|--:|
 | 1 | Rust 🟩 | +4 | +6.5 | **+10.5** | −2.25 (baseline +12.75) | 20.5× |
-| 2 | C++ | +6.75 | 0 | **+6.75** | +1.5 (baseline +5.25) | 20.9× |
+| 2 | C++ | +6.5 | 0 | **+6.5** | +1.25 (baseline +5.25) | 20.9× |
 | 3 | Go | 0 | +4.5 | **+4.5** | +2.25 (baseline +2.25) | 14.8× |
-| 4 | C# (AOT) | 0 | 0 | **0** | −0.25 (baseline +0.25) | 19.6× |
+| 4 | C# (AOT) | 0 | 0 | **0** | 0 (baseline 0) | 19.6× |
 | 5 | Haskell | −0.25 | 0 | **−0.25** | +3.75 (baseline −4) | 28.1× |
-| 6 | C# (JIT) 🟥 | +0.25 | −11 | **−10.75** | −2.75 (baseline −8) | 17.7× |
-| 7 | Python 🟥 | −10.75 | 0 | **−10.75** | −2.25 (baseline −8.5) | 8.9× |
+| 6 | Python | −10.5 | 0 | **−10.5** | −2.25 (baseline −8.25) | 8.9× |
+| 7 | C# (JIT) 🟥 | +0.25 | −11 | **−10.75** | −2.75 (baseline −8) | 17.7× |
 
 Per day (each cell: speed points / memory points):
 
@@ -100,7 +100,7 @@ Per day (each cell: speed points / memory points):
 | [8. Word Pass](optimized/day08/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | 0 / +1 | 0 / 0 | −1 / 0 | 0 / 0 |
 | [9. Peaceful Parlor](optimized/day09/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | 0 / 0 | 0 / +1 | −1 / 0 | 0 / 0 |
 | [10. Icy Expanse](optimized/day10/README.md) | 0 / 0 | 0 / −1 | +0.75 / 0 | 0 / 0 | +0.25 / +1 | −1 / 0 | 0 / 0 |
-| [12. Unfathomable Workshop](optimized/day12/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | 0 / 0 | 0 / +1 | −1 / 0 | 0 / 0 |
+| [12. Unfathomable Workshop](optimized/day12/README.md) | 0 / 0 | 0 / −1 | +0.75 / 0 | 0 / 0 | 0 / +1 | −0.75 / 0 | 0 / 0 |
 
 Speed-up of the scored in-process time (parse + part 1 + part 2) vs the same language's baseline:
 
