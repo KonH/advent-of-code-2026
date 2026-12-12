@@ -78,13 +78,13 @@ each optimized bar) and explanations are in `optimized/dayNN/README.md`. Generat
 <!-- OPT-LEADERBOARD:START -->
 | # | Implementation | Speed | Memory | **Total** | Δ points vs baseline | Speed-up vs baseline (geo-mean) |
 |--:|---|--:|--:|--:|--:|--:|
-| 1 | Rust 🟩 | +4 | +5.5 | **+9.5** | −1.5 (baseline +11) | 20.8× |
-| 2 | C++ | +5.75 | 0 | **+5.75** | +0.5 (baseline +5.25) | 20.4× |
-| 3 | Go | 0 | +4.5 | **+4.5** | +2.25 (baseline +2.25) | 13.6× |
-| 4 | C# (AOT) | 0 | 0 | **0** | 0 (baseline 0) | 18.9× |
-| 5 | Haskell | −0.25 | 0 | **−0.25** | +2.75 (baseline −3) | 26.1× |
-| 6 | C# (JIT) 🟥 | +0.25 | −10 | **−9.75** | −1.75 (baseline −8) | 16.9× |
-| 7 | Python 🟥 | −9.75 | 0 | **−9.75** | −2.25 (baseline −7.5) | 8.5× |
+| 1 | Rust 🟩 | +4 | +6.5 | **+10.5** | −2.25 (baseline +12.75) | 20.5× |
+| 2 | C++ | +6.75 | 0 | **+6.75** | +1.5 (baseline +5.25) | 20.9× |
+| 3 | Go | 0 | +4.5 | **+4.5** | +2.25 (baseline +2.25) | 14.8× |
+| 4 | C# (AOT) | 0 | 0 | **0** | −0.25 (baseline +0.25) | 19.6× |
+| 5 | Haskell | −0.25 | 0 | **−0.25** | +3.75 (baseline −4) | 28.1× |
+| 6 | C# (JIT) 🟥 | +0.25 | −11 | **−10.75** | −2.75 (baseline −8) | 17.7× |
+| 7 | Python 🟥 | −10.75 | 0 | **−10.75** | −2.25 (baseline −8.5) | 8.9× |
 
 Per day (each cell: speed points / memory points):
 
@@ -100,6 +100,7 @@ Per day (each cell: speed points / memory points):
 | [8. Word Pass](optimized/day08/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | 0 / +1 | 0 / 0 | −1 / 0 | 0 / 0 |
 | [9. Peaceful Parlor](optimized/day09/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | 0 / 0 | 0 / +1 | −1 / 0 | 0 / 0 |
 | [10. Icy Expanse](optimized/day10/README.md) | 0 / 0 | 0 / −1 | +0.75 / 0 | 0 / 0 | +0.25 / +1 | −1 / 0 | 0 / 0 |
+| [12. Unfathomable Workshop](optimized/day12/README.md) | 0 / 0 | 0 / −1 | +1 / 0 | 0 / 0 | 0 / +1 | −1 / 0 | 0 / 0 |
 
 Speed-up of the scored in-process time (parse + part 1 + part 2) vs the same language's baseline:
 
@@ -115,7 +116,8 @@ Speed-up of the scored in-process time (parse + part 1 + part 2) vs the same lan
 | [8. Word Pass](optimized/day08/README.md) | 4.6× | 4.5× | 3.9× | 3.2× | 4.2× | 7.4× | 8.7× |
 | [9. Peaceful Parlor](optimized/day09/README.md) | 23.2× | 28.0× | 21.9× | 14.7× | 19.5× | 149× | 163× |
 | [10. Icy Expanse](optimized/day10/README.md) | 30.8× | 30.0× | 40.0× | 32.6× | 32.9× | 17.3× | 11.5× |
-| **geo-mean** | **18.9×** | **16.9×** | **20.4×** | **13.6×** | **20.8×** | **8.5×** | **26.1×** |
+| [12. Unfathomable Workshop](optimized/day12/README.md) | 28.5× | 27.7× | 26.8× | 33.8× | 18.1× | 14.8× | 58.5× |
+| **geo-mean** | **19.6×** | **17.7×** | **20.9×** | **14.8×** | **20.5×** | **8.9×** | **28.1×** |
 <!-- OPT-LEADERBOARD:END -->
 
 Every `dayNN/README.md` contains the problem summary (in my own words), the approach, per-language implementation
