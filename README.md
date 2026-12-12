@@ -21,6 +21,7 @@ run time (SIMD, SWAR, better algorithms, native CPU targets) – and compares ev
 | 9 | [Peaceful Parlor](https://adventofcode.com/2026/day/9) | ⭐⭐ | C++ – 4.52 ms | Rust – 6.11 ms | [day09](day09/README.md) |
 | 10 | [Icy Expanse](https://adventofcode.com/2026/day/10) | ⭐⭐ | Rust – 45.89 ms | Rust – 54.03 ms | [day10](day10/README.md) |
 | 11 | [Sprawling Warehouse](https://adventofcode.com/2026/day/11) | ⭐⭐ | Rust – 7.59 ms | Rust – 8.18 ms | [day11](day11/README.md) |
+| 12 | [Unfathomable Workshop](https://adventofcode.com/2026/day/12) | ⭐⭐ | Rust – 36.32 ms | Rust – 36.83 ms | [day12](day12/README.md) |
 <!-- INDEX:END -->
 
 ## Leaderboard
@@ -39,13 +40,13 @@ by `scripts/leaderboard.py` (run by `scripts/update_index.py`).
 <!-- LEADERBOARD:START -->
 | # | Implementation | Speed | Memory | **Total** |
 |--:|---|--:|--:|--:|
-| 1 | Rust 🟩 | +3.25 | +9.5 | **+12.75** |
+| 1 | Rust 🟩 | +4 | +10.5 | **+14.5** |
 | 2 | C++ | +5.25 | 0 | **+5.25** |
 | 3 | Go | +1 | +1.5 | **+2.5** |
-| 4 | C# (AOT) | 0 | 0 | **0** |
-| 5 | Haskell | −3 | 0 | **−3** |
+| 4 | C# (AOT) | +0.25 | 0 | **+0.25** |
+| 5 | Haskell | −3 | −1 | **−4** |
 | 6 | C# (JIT) | +1.5 | −9.5 | **−8** |
-| 7 | Python 🟥 | −8 | −1.5 | **−9.5** |
+| 7 | Python 🟥 | −9 | −1.5 | **−10.5** |
 
 Per day (each cell: speed points / memory points):
 
@@ -62,6 +63,7 @@ Per day (each cell: speed points / memory points):
 | [9. Peaceful Parlor](day09/README.md) | 0 / 0 | 0 / −1 | +0.75 / 0 | 0 / 0 | +0.25 / +1 | −1 / 0 | 0 / 0 |
 | [10. Icy Expanse](day10/README.md) | 0 / 0 | 0 / −0.5 | 0 / 0 | 0 / 0 | +1 / +1 | −1 / −0.5 | 0 / 0 |
 | [11. Sprawling Warehouse](day11/README.md) | 0 / 0 | 0 / 0 | 0 / 0 | +0.25 / 0 | +0.75 / +1 | −1 / −1 | 0 / 0 |
+| [12. Unfathomable Workshop](day12/README.md) | +0.25 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | +0.75 / +1 | −1 / 0 | 0 / −1 |
 <!-- LEADERBOARD:END -->
 
 ## Optimized leaderboard

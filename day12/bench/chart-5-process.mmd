@@ -1,0 +1,17 @@
+---
+config:
+  xyChart:
+    showDataLabel: false
+    width: 1050
+    height: 420
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#7ea7dc, #2ea44f, #d73a49"
+---
+xychart-beta
+    title "Day 12: whole process, mean (ms)"
+    x-axis ["C# (AOT) 59.9", "C# (JIT) 197.7", "C++ 44.7", "Go 77", "Rust 36.8", "Python 627.4", "Haskell 285.6"]
+    y-axis "time, ms" 0 --> 800
+    bar [59.9, 197.7, 44.7, 77.0, -800, -800, 285.6]
+    bar [-800, -800, -800, -800, 36.8, -800, -800]
+    bar [-800, -800, -800, -800, -800, 627.4, -800]
